@@ -7,11 +7,10 @@ import { AddMedicineModalComponent } from '../add-medicine-modal/add-medicine-mo
 import { PurchaseInwardModalComponent } from '../purchase-inward-modal/purchase-inward-modal.component';
 
 @Component({
-  selector: 'app-medicine-list',
-  standalone: true,
-  imports: [CommonModule, FormsModule, AddMedicineModalComponent, PurchaseInwardModalComponent],
-  templateUrl: './medicine-list.component.html',
-  styleUrls: ['./medicine-list.component.scss']
+    selector: 'app-medicine-list',
+    imports: [CommonModule, FormsModule, AddMedicineModalComponent, PurchaseInwardModalComponent],
+    templateUrl: './medicine-list.component.html',
+    styleUrls: ['./medicine-list.component.scss']
 })
 export class MedicineListComponent {
   inventoryService = inject(InventoryService);

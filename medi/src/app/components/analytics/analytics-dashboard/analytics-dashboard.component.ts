@@ -5,11 +5,10 @@ import { BillingService } from '../../../core/services/billing.service';
 import { TopSellingMedicine, SalesTrendPoint } from '../../../core/models/analytics.model';
 
 @Component({
-  selector: 'app-analytics-dashboard',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './analytics-dashboard.component.html',
-  styleUrls: ['./analytics-dashboard.component.scss']
+    selector: 'app-analytics-dashboard',
+    imports: [CommonModule],
+    templateUrl: './analytics-dashboard.component.html',
+    styleUrls: ['./analytics-dashboard.component.scss']
 })
 export class AnalyticsDashboardComponent {
   analyticsService = inject(AnalyticsService);

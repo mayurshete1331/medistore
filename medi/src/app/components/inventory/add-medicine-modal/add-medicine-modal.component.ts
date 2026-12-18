@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output, Input, OnInit, OnDestroy, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subscription, debounceTime, distinctUntilChanged, switchMap, of, tap } from 'rxjs';
 import { InventoryService } from '../../../core/services/inventory.service';
@@ -7,11 +7,10 @@ import { DrugLookupService, DrugSuggestion } from '../../../core/services/drug-l
 import { Medicine, MedicineCategory } from '../../../core/models/medicine.model';
 
 @Component({
-  selector: 'app-add-medicine-modal',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './add-medicine-modal.component.html',
-  styleUrls: ['./add-medicine-modal.component.scss']
+    selector: 'app-add-medicine-modal',
+    imports: [FormsModule, ReactiveFormsModule],
+    templateUrl: './add-medicine-modal.component.html',
+    styleUrls: ['./add-medicine-modal.component.scss']
 })
 export class AddMedicineModalComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);

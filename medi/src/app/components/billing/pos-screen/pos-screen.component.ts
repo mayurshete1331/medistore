@@ -25,11 +25,10 @@ export interface VerifiedCustomer {
 }
 
 @Component({
-  selector: 'app-pos-screen',
-  standalone: true,
-  imports: [CommonModule, FormsModule, InvoiceModalComponent, BarcodeScannerModalComponent, AddMedicineModalComponent],
-  templateUrl: './pos-screen.component.html',
-  styleUrls: ['./pos-screen.component.scss']
+    selector: 'app-pos-screen',
+    imports: [CommonModule, FormsModule, InvoiceModalComponent, BarcodeScannerModalComponent, AddMedicineModalComponent],
+    templateUrl: './pos-screen.component.html',
+    styleUrls: ['./pos-screen.component.scss']
 })
 export class PosScreenComponent implements OnInit, OnDestroy {
   inventoryService = inject(InventoryService);

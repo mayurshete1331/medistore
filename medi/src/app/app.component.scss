@@ -30,3 +30,14 @@
     display: block;
   }
 }
+
+@media (max-width: 768px) {
+  .medi-app-wrapper {
+    flex-direction: column;
+  }
+
+  .medi-main-content {
+    width: 100%;
+    min-height: calc(100vh - 56px);
+  }
+}

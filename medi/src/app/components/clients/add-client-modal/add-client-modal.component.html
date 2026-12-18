@@ -15,27 +15,31 @@
     </div>
 
     <!-- Alert Messages -->
-    <div class="alert alert-success" *ngIf="successMessage()">
-      <span class="icon">✅</span>
-      <span>{{ successMessage() }}</span>
-    </div>
-    <div class="alert alert-error" *ngIf="errorMessage()">
-      <span class="icon">⚠️</span>
-      <span>{{ errorMessage() }}</span>
-    </div>
+    @if (successMessage()) {
+      <div class="alert alert-success">
+        <span class="icon">✅</span>
+        <span>{{ successMessage() }}</span>
+      </div>
+    }
+    @if (errorMessage()) {
+      <div class="alert alert-error">
+        <span class="icon">⚠️</span>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
 
     <!-- Mode Selector Tabs -->
     <div class="tab-pills">
-      <button 
-        type="button" 
-        class="tab-btn" 
+      <button
+        type="button"
+        class="tab-btn"
         [class.active]="activeTab() === 'CUSTOMER'"
         (click)="setTab('CUSTOMER')">
         <span class="icon">👤</span> Add Customer
       </button>
-      <button 
-        type="button" 
-        class="tab-btn" 
+      <button
+        type="button"
+        class="tab-btn"
         [class.active]="activeTab() === 'DOCTOR'"
         (click)="setTab('DOCTOR')">
         <span class="icon">🩺</span> Add Doctor / Clinic
@@ -43,210 +47,224 @@
     </div>
 
     <!-- Customer Form -->
-    <form *ngIf="activeTab() === 'CUSTOMER'" [formGroup]="customerForm" (ngSubmit)="submitCustomer()" class="client-form">
-      <div class="info-badge">
-        <span>💡 Customers added here will automatically see <strong>{{ currentStore?.name }}</strong> as their authorized pharmacy and can place orders / refills.</span>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group flex-1">
-          <label for="cust-name">Customer Full Name <span class="req">*</span></label>
-          <div class="input-wrapper">
-            <span class="field-icon">👤</span>
-            <input 
-              id="cust-name" 
-              type="text" 
-              formControlName="name" 
-              placeholder="e.g. Ramesh Chandra" />
-          </div>
-          <span class="field-error" *ngIf="customerForm.get('name')?.touched && customerForm.get('name')?.invalid">
-            Full name is required (min 2 chars).
-          </span>
+    @if (activeTab() === 'CUSTOMER') {
+      <form [formGroup]="customerForm" (ngSubmit)="submitCustomer()" class="client-form">
+        <div class="info-badge">
+          <span>💡 Customers added here will automatically see <strong>{{ currentStore?.name }}</strong> as their authorized pharmacy and can place orders / refills.</span>
         </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="cust-name">Customer Full Name <span class="req">*</span></label>
+            <div class="input-wrapper">
+              <span class="field-icon">👤</span>
+              <input
+                id="cust-name"
+                type="text"
+                formControlName="name"
+                placeholder="e.g. Ramesh Chandra" />
+              </div>
+              @if (customerForm.get('name')?.touched && customerForm.get('name')?.invalid) {
+                <span class="field-error">
+                  Full name is required (min 2 chars).
+                </span>
+              }
+            </div>
+            <div class="form-group flex-1">
+              <label for="cust-phone">Mobile / WhatsApp <span class="req">*</span></label>
+              <div class="input-wrapper">
+                <span class="field-icon">📞</span>
+                <input
+                  id="cust-phone"
+                  type="tel"
+                  formControlName="phone"
+                  placeholder="+91 98765 00000" />
+                </div>
+                @if (customerForm.get('phone')?.touched && customerForm.get('phone')?.invalid) {
+                  <span class="field-error">
+                    Valid 10-digit mobile number required.
+                  </span>
+                }
+                @if (duplicateCustomerName()) {
+                  <span class="field-error" style="color: #be123c; font-weight: 700; display: block; margin-top: 4px;">
+                    ⚠️ Mobile already registered to "{{ duplicateCustomerName() }}". Duplicate phone numbers are not permitted.
+                  </span>
+                }
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="cust-email">Email Address <span class="opt">(Optional)</span></label>
+              <div class="input-wrapper">
+                <span class="field-icon">✉️</span>
+                <input
+                  id="cust-email"
+                  type="email"
+                  formControlName="email"
+                  placeholder="customer@domain.com" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="cust-address">Delivery / Residential Address <span class="req">*</span></label>
+                <div class="input-wrapper">
+                  <span class="field-icon">📍</span>
+                  <input
+                    id="cust-address"
+                    type="text"
+                    formControlName="address"
+                    placeholder="Flat / House No, Street, Landmark, City, Pincode" />
+                  </div>
+                  @if (customerForm.get('address')?.touched && customerForm.get('address')?.invalid) {
+                    <span class="field-error">
+                      Complete address required for delivery and billing.
+                    </span>
+                  }
+                </div>
+                <div class="form-group">
+                  <label for="cust-notes">Internal Store Notes / Khata Credit Limit <span class="opt">(Optional)</span></label>
+                  <div class="input-wrapper">
+                    <span class="field-icon">📝</span>
+                    <input
+                      id="cust-notes"
+                      type="text"
+                      formControlName="notes"
+                      placeholder="e.g. Regular BP patient, monthly 1st refill, ₹5000 credit limit" />
+                    </div>
+                  </div>
+                  <!-- Action Footer -->
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="isSubmitting() || !!duplicateCustomerName()">
+                      @if (isSubmitting()) {
+                        <span class="spinner">⏳</span>
+                      }
+                      <span>Save & Affiliate Customer</span>
+                    </button>
+                  </div>
+                </form>
+              }
 
-        <div class="form-group flex-1">
-          <label for="cust-phone">Mobile / WhatsApp <span class="req">*</span></label>
-          <div class="input-wrapper">
-            <span class="field-icon">📞</span>
-            <input 
-              id="cust-phone" 
-              type="tel" 
-              formControlName="phone" 
-              placeholder="+91 98765 00000" />
-          </div>
-          <span class="field-error" *ngIf="customerForm.get('phone')?.touched && customerForm.get('phone')?.invalid">
-            Valid 10-digit mobile number required.
-          </span>
-          <span class="field-error" *ngIf="duplicateCustomerName()" style="color: #be123c; font-weight: 700; display: block; margin-top: 4px;">
-            ⚠️ Mobile already registered to "{{ duplicateCustomerName() }}". Duplicate phone numbers are not permitted.
-          </span>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="cust-email">Email Address <span class="opt">(Optional)</span></label>
-        <div class="input-wrapper">
-          <span class="field-icon">✉️</span>
-          <input 
-            id="cust-email" 
-            type="email" 
-            formControlName="email" 
-            placeholder="customer@domain.com" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="cust-address">Delivery / Residential Address <span class="req">*</span></label>
-        <div class="input-wrapper">
-          <span class="field-icon">📍</span>
-          <input 
-            id="cust-address" 
-            type="text" 
-            formControlName="address" 
-            placeholder="Flat / House No, Street, Landmark, City, Pincode" />
-        </div>
-        <span class="field-error" *ngIf="customerForm.get('address')?.touched && customerForm.get('address')?.invalid">
-          Complete address required for delivery and billing.
-        </span>
-      </div>
-
-      <div class="form-group">
-        <label for="cust-notes">Internal Store Notes / Khata Credit Limit <span class="opt">(Optional)</span></label>
-        <div class="input-wrapper">
-          <span class="field-icon">📝</span>
-          <input 
-            id="cust-notes" 
-            type="text" 
-            formControlName="notes" 
-            placeholder="e.g. Regular BP patient, monthly 1st refill, ₹5000 credit limit" />
-        </div>
-      </div>
-
-      <!-- Action Footer -->
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
-        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting() || !!duplicateCustomerName()">
-          <span class="spinner" *ngIf="isSubmitting()">⏳</span>
-          <span>Save & Affiliate Customer</span>
-        </button>
-      </div>
-    </form>
-
-    <!-- Doctor Form -->
-    <form *ngIf="activeTab() === 'DOCTOR'" [formGroup]="doctorForm" (ngSubmit)="submitDoctor()" class="client-form">
-      <div class="info-badge doctor-info">
-        <span>🩺 Partner doctors can transmit digital prescriptions directly to <strong>{{ currentStore?.name }}</strong> for fulfillment.</span>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group flex-1">
-          <label for="doc-name">Doctor Name (with Degree) <span class="req">*</span></label>
-          <div class="input-wrapper">
-            <span class="field-icon">🩺</span>
-            <input 
-              id="doc-name" 
-              type="text" 
-              formControlName="name" 
-              placeholder="e.g. Dr. Alok Verma, MD" />
-          </div>
-          <span class="field-error" *ngIf="doctorForm.get('name')?.touched && doctorForm.get('name')?.invalid">
-            Doctor name is required.
-          </span>
-        </div>
-
-        <div class="form-group flex-1">
-          <label for="doc-reg">Medical Council Reg. No. <span class="req">*</span></label>
-          <div class="input-wrapper">
-            <span class="field-icon">📋</span>
-            <input 
-              id="doc-reg" 
-              type="text" 
-              formControlName="doctorRegNo" 
-              placeholder="e.g. MMC-2019-54321" />
-          </div>
-          <span class="field-error" *ngIf="doctorForm.get('doctorRegNo')?.touched && doctorForm.get('doctorRegNo')?.invalid">
-            Valid Medical Council registration number required.
-          </span>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group flex-1">
-          <label for="doc-phone">Phone / Clinic Contact <span class="req">*</span></label>
-          <div class="input-wrapper">
-            <span class="field-icon">📞</span>
-            <input 
-              id="doc-phone" 
-              type="tel" 
-              formControlName="phone" 
-              placeholder="+91 98200 11223" />
-          </div>
-          <span class="field-error" *ngIf="doctorForm.get('phone')?.touched && doctorForm.get('phone')?.invalid">
-            Contact phone number required.
-          </span>
-          <span class="field-error" *ngIf="duplicateDoctorName()" style="color: #be123c; font-weight: 700; display: block; margin-top: 4px;">
-            ⚠️ Mobile already registered to "{{ duplicateDoctorName() }}". Duplicate phone numbers are not permitted.
-          </span>
-        </div>
-
-        <div class="form-group flex-1">
-          <label for="doc-specialty">Specialty <span class="req">*</span></label>
-          <div class="input-wrapper">
-            <span class="field-icon">⚕️</span>
-            <select id="doc-specialty" formControlName="doctorSpecialty">
-              <option *ngFor="let s of specialties" [value]="s">{{ s }}</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="doc-email">Email Address <span class="opt">(Optional)</span></label>
-        <div class="input-wrapper">
-          <span class="field-icon">✉️</span>
-          <input 
-            id="doc-email" 
-            type="email" 
-            formControlName="email" 
-            placeholder="doctor.name@hospital.org" />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="doc-clinic">Clinic / Hospital Address <span class="req">*</span></label>
-        <div class="input-wrapper">
-          <span class="field-icon">🏥</span>
-          <input 
-            id="doc-clinic" 
-            type="text" 
-            formControlName="clinicAddress" 
-            placeholder="Room 102, Apex Medical Centre, Station Road, Mumbai" />
-        </div>
-        <span class="field-error" *ngIf="doctorForm.get('clinicAddress')?.touched && doctorForm.get('clinicAddress')?.invalid">
-          Clinic address required for prescription verification.
-        </span>
-      </div>
-
-      <div class="form-group">
-        <label for="doc-notes">Partnership Notes / Referral Terms <span class="opt">(Optional)</span></label>
-        <div class="input-wrapper">
-          <span class="field-icon">📝</span>
-          <input 
-            id="doc-notes" 
-            type="text" 
-            formControlName="notes" 
-            placeholder="e.g. Cardiology OPD Mon-Sat 5-8pm, priority delivery for emergency orders" />
-        </div>
-      </div>
-
-      <!-- Action Footer -->
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-doctor" [disabled]="isSubmitting() || !!duplicateDoctorName()">
-          <span class="spinner" *ngIf="isSubmitting()">⏳</span>
-          <span>Register & Affiliate Doctor</span>
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
+              <!-- Doctor Form -->
+              @if (activeTab() === 'DOCTOR') {
+                <form [formGroup]="doctorForm" (ngSubmit)="submitDoctor()" class="client-form">
+                  <div class="info-badge doctor-info">
+                    <span>🩺 Partner doctors can transmit digital prescriptions directly to <strong>{{ currentStore?.name }}</strong> for fulfillment.</span>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group flex-1">
+                      <label for="doc-name">Doctor Name (with Degree) <span class="req">*</span></label>
+                      <div class="input-wrapper">
+                        <span class="field-icon">🩺</span>
+                        <input
+                          id="doc-name"
+                          type="text"
+                          formControlName="name"
+                          placeholder="e.g. Dr. Alok Verma, MD" />
+                        </div>
+                        @if (doctorForm.get('name')?.touched && doctorForm.get('name')?.invalid) {
+                          <span class="field-error">
+                            Doctor name is required.
+                          </span>
+                        }
+                      </div>
+                      <div class="form-group flex-1">
+                        <label for="doc-reg">Medical Council Reg. No. <span class="req">*</span></label>
+                        <div class="input-wrapper">
+                          <span class="field-icon">📋</span>
+                          <input
+                            id="doc-reg"
+                            type="text"
+                            formControlName="doctorRegNo"
+                            placeholder="e.g. MMC-2019-54321" />
+                          </div>
+                          @if (doctorForm.get('doctorRegNo')?.touched && doctorForm.get('doctorRegNo')?.invalid) {
+                            <span class="field-error">
+                              Valid Medical Council registration number required.
+                            </span>
+                          }
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="form-group flex-1">
+                          <label for="doc-phone">Phone / Clinic Contact <span class="req">*</span></label>
+                          <div class="input-wrapper">
+                            <span class="field-icon">📞</span>
+                            <input
+                              id="doc-phone"
+                              type="tel"
+                              formControlName="phone"
+                              placeholder="+91 98200 11223" />
+                            </div>
+                            @if (doctorForm.get('phone')?.touched && doctorForm.get('phone')?.invalid) {
+                              <span class="field-error">
+                                Contact phone number required.
+                              </span>
+                            }
+                            @if (duplicateDoctorName()) {
+                              <span class="field-error" style="color: #be123c; font-weight: 700; display: block; margin-top: 4px;">
+                                ⚠️ Mobile already registered to "{{ duplicateDoctorName() }}". Duplicate phone numbers are not permitted.
+                              </span>
+                            }
+                          </div>
+                          <div class="form-group flex-1">
+                            <label for="doc-specialty">Specialty <span class="req">*</span></label>
+                            <div class="input-wrapper">
+                              <span class="field-icon">⚕️</span>
+                              <select id="doc-specialty" formControlName="doctorSpecialty">
+                                @for (s of specialties; track s) {
+                                  <option [value]="s">{{ s }}</option>
+                                }
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="form-group">
+                          <label for="doc-email">Email Address <span class="opt">(Optional)</span></label>
+                          <div class="input-wrapper">
+                            <span class="field-icon">✉️</span>
+                            <input
+                              id="doc-email"
+                              type="email"
+                              formControlName="email"
+                              placeholder="doctor.name@hospital.org" />
+                            </div>
+                          </div>
+                          <div class="form-group">
+                            <label for="doc-clinic">Clinic / Hospital Address <span class="req">*</span></label>
+                            <div class="input-wrapper">
+                              <span class="field-icon">🏥</span>
+                              <input
+                                id="doc-clinic"
+                                type="text"
+                                formControlName="clinicAddress"
+                                placeholder="Room 102, Apex Medical Centre, Station Road, Mumbai" />
+                              </div>
+                              @if (doctorForm.get('clinicAddress')?.touched && doctorForm.get('clinicAddress')?.invalid) {
+                                <span class="field-error">
+                                  Clinic address required for prescription verification.
+                                </span>
+                              }
+                            </div>
+                            <div class="form-group">
+                              <label for="doc-notes">Partnership Notes / Referral Terms <span class="opt">(Optional)</span></label>
+                              <div class="input-wrapper">
+                                <span class="field-icon">📝</span>
+                                <input
+                                  id="doc-notes"
+                                  type="text"
+                                  formControlName="notes"
+                                  placeholder="e.g. Cardiology OPD Mon-Sat 5-8pm, priority delivery for emergency orders" />
+                                </div>
+                              </div>
+                              <!-- Action Footer -->
+                              <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" (click)="close()">Cancel</button>
+                                <button type="submit" class="btn btn-primary btn-doctor" [disabled]="isSubmitting() || !!duplicateDoctorName()">
+                                  @if (isSubmitting()) {
+                                    <span class="spinner">⏳</span>
+                                  }
+                                  <span>Register & Affiliate Doctor</span>
+                                </button>
+                              </div>
+                            </form>
+                          }
+                        </div>
+                      </div>

@@ -9,11 +9,10 @@ import { BillingService } from '../../../core/services/billing.service';
 import { ScheduleH1Record } from '../../../core/models/bill.model';
 
 @Component({
-  selector: 'app-store-orders',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './store-orders.component.html',
-  styleUrls: ['./store-orders.component.scss']
+    selector: 'app-store-orders',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './store-orders.component.html',
+    styleUrls: ['./store-orders.component.scss']
 })
 export class StoreOrdersComponent {
   orderService = inject(OrderService);

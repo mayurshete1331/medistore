@@ -302,3 +302,29 @@ kbd {
     display: none !important;
   }
 }
+
+/* Global Mobile Responsiveness */
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  /* Prevent iOS Safari zoom on input focus */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+
+  /* Touch-friendly tap targets */
+  button, .btn {
+    min-height: 40px;
+  }
+
+  /* Keep wide tables scrollable inside cards rather than breaking page width */
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}

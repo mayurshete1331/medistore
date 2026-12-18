@@ -1,15 +1,14 @@
 import { Component, EventEmitter, OnInit, Output, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
-  selector: 'app-add-client-modal',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './add-client-modal.component.html',
-  styleUrls: ['./add-client-modal.component.scss']
+    selector: 'app-add-client-modal',
+    imports: [FormsModule, ReactiveFormsModule],
+    templateUrl: './add-client-modal.component.html',
+    styleUrls: ['./add-client-modal.component.scss']
 })
 export class AddClientModalComponent implements OnInit {
   private fb = inject(FormBuilder);

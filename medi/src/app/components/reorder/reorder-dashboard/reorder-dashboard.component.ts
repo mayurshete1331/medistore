@@ -6,11 +6,10 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Supplier, ReorderItem } from '../../../core/models/supplier.model';
 
 @Component({
-  selector: 'app-reorder-dashboard',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './reorder-dashboard.component.html',
-  styleUrls: ['./reorder-dashboard.component.scss']
+    selector: 'app-reorder-dashboard',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './reorder-dashboard.component.html',
+    styleUrls: ['./reorder-dashboard.component.scss']
 })
 export class ReorderDashboardComponent {
   reorderService = inject(ReorderService);

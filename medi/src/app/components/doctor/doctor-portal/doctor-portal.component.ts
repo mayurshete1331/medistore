@@ -8,11 +8,10 @@ import { Medicine } from '../../../core/models/medicine.model';
 import { PrescribedOrderItem, OrderPaymentMethod } from '../../../core/models/order.model';
 
 @Component({
-  selector: 'app-doctor-portal',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './doctor-portal.component.html',
-  styleUrls: ['./doctor-portal.component.scss']
+    selector: 'app-doctor-portal',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './doctor-portal.component.html',
+    styleUrls: ['./doctor-portal.component.scss']
 })
 export class DoctorPortalComponent {
   authService = inject(AuthService);

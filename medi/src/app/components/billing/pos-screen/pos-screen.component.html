@@ -1,8 +1,8 @@
 <div class="pos-screen-layout">
-  
+
   <!-- Left Main: Active Counter Cart & Checkout -->
   <div class="cart-section medi-card">
-    
+
     <!-- Cart Header & Shortcuts -->
     <div class="cart-header">
       <div class="title-wrap">
@@ -88,8 +88,8 @@
 
               <!-- Unit Toggle (Full Strip vs Loose Tablet) -->
               <td>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   class="unit-toggle-btn"
                   [class.is-loose]="item.saleType === 'LOOSE_UNIT'"
                   (click)="toggleUnit(item.id)"
@@ -103,1019 +103,1023 @@
               <td>
                 <div class="qty-controller">
                   <button type="button" class="btn-qty" (click)="updateQty(item.id, item.quantity - 1)">-</button>
-                  <input 
-                    type="number" 
-                    [ngModel]="item.quantity" 
+                  <input
+                    type="number"
+                    [ngModel]="item.quantity"
                     (ngModelChange)="updateQty(item.id, $event)"
-                    min="1" 
-                    class="qty-input tabular" 
-                  />
-                  <button type="button" class="btn-qty" (click)="updateQty(item.id, item.quantity + 1)">+</button>
-                </div>
-              </td>
-
-              <!-- Unit Rate -->
-              <td class="tabular">
-                <div class="rate-box">
-                  <span class="sale-rate">₹{{ item.unitPrice | number:'1.2-2' }}</span>
-                  <span class="mrp-rate">MRP ₹{{ item.mrp | number:'1.2-2' }}</span>
-                </div>
-              </td>
-
-              <!-- Discount % -->
-              <td>
-                <input 
-                  type="number" 
-                  [ngModel]="item.discountPercent" 
-                  (ngModelChange)="updateDisc(item.id, $event)"
-                  min="0" 
-                  max="50" 
-                  class="disc-input tabular" 
-                />
-              </td>
-
-              <!-- Tax Rate -->
-              <td class="tabular">
-                <span class="tax-tag">{{ item.gstRate }}%</span>
-                <span class="tax-amt">₹{{ item.taxAmount | number:'1.2-2' }}</span>
-              </td>
-
-              <!-- Line Total -->
-              <td class="tabular text-right font-bold total-cell">
-                ₹{{ item.total | number:'1.2-2' }}
-              </td>
-
-              <!-- Remove -->
-              <td>
-                <button type="button" class="btn-del" (click)="removeItem(item.id)" title="Remove Item">✕</button>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="8" class="empty-cart-state">
-                <div class="empty-wrap">
-                  <span class="empty-cart-icon">🛒</span>
-                  <h3>Counter Cart is Empty</h3>
-                  <p>Search medicines from the right panel or scan barcode to add items to this bill.</p>
-                  <span class="tip">Tip: Press <kbd>F2</kbd> anytime to jump to search.</span>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Compact Customer & Rx Section -->
-    <div class="customer-section-compact">
-      @if (selectedCustomer(); as cust) {
-        <!-- Attached Customer Chip Bar -->
-        <div class="attached-cust-strip animate-fade-in">
-          <div class="cust-info-pill">
-            <span class="avatar-icon">👤</span>
-            <strong class="cust-name">{{ cust.name }}</strong>
-            <span class="cust-phone tabular">{{ cust.phone || 'No phone' }}</span>
-            <span class="cust-stat tabular">{{ customerPastInvoices().length }} Past Visits (₹{{ customerTotalSpent() | number:'1.0-0' }})</span>
-          </div>
-
-          <div class="strip-actions">
-            <button type="button" class="btn-sm-strip" (click)="togglePastHistory()" [class.active]="showPastHistory()">
-              <span>📜 {{ showPastHistory() ? 'Hide Records' : 'Past Records' }} ({{ customerPastInvoices().length }})</span>
-            </button>
-            <button type="button" class="btn-sm-strip btn-detach" (click)="detachCustomer()" title="Switch Customer">
-              ✕ Switch
-            </button>
-          </div>
-        </div>
-
-        <!-- Outstanding Khata Debt Alert Banner -->
-        @if (cust.khataBalance && cust.khataBalance > 0) {
-          <div class="khata-debt-banner animate-fade-in" style="margin-top: 8px; padding: 8px 12px; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem;">
-            <div style="display: flex; align-items: center; gap: 8px; color: #be123c;">
-              <span style="font-size: 1.1rem;">⚠️</span>
-              <span><strong>Outstanding Khata Debt:</strong> ₹{{ cust.khataBalance | number:'1.2-2' }}</span>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button type="button" (click)="openKhataSettlement(cust)" style="background: #e11d48; color: white; border: none; border-radius: 4px; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
-                💰 Settle Debt
-              </button>
-              <a [href]="getKhataWhatsAppReminderUrl(cust)" target="_blank" style="background: #25d366; color: white; border: none; border-radius: 4px; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
-                📱 WhatsApp Reminder
-              </a>
-            </div>
-          </div>
-        }
-      } @else {
-        <!-- Fast Counter Customer Strip (Name + Phone + Quick Save + Doctor Toggle) -->
-        <div class="cust-fast-bar">
-          <div class="fast-field name-field">
-            <span class="field-icon">👤</span>
-            <input 
-              id="pos-customer-search-input"
-              type="text" 
-              [ngModel]="customerName()" 
-              (ngModelChange)="onCustomerNameInput($event)"
-              placeholder="Walk-in Customer (F3)" 
-              class="fast-input" 
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="fast-field phone-field">
-            <span class="field-icon">📱</span>
-            <input 
-              type="tel" 
-              [ngModel]="customerPhone()" 
-              (ngModelChange)="onCustomerPhoneInput($event)"
-              placeholder="Mobile Number" 
-              class="fast-input tabular" 
-              autocomplete="off"
-            />
-            @if (canSaveCurrentCustomer()) {
-              <button type="button" class="btn-pill-save" [disabled]="isRegistering()" (click)="saveCurrentCustomerToDb()" title="Save Customer to Directory">
-                @if (isRegistering()) { ⏳ } @else { 💾 Save }
-              </button>
-            }
-          </div>
-
-          <button 
-            type="button" 
-            class="btn-new-cust-quick" 
-            (click)="openNewCustomerForm()" 
-            title="Add New Customer to Directory"
-            style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; border-radius: 4px; padding: 4px 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 3px;">
-            ➕ New Cust
-          </button>
-
-          @if (!hasScheduleH()) {
-            <button 
-              type="button" 
-              class="btn-toggle-doc" 
-              [class.active]="showDoctorFields()"
-              (click)="showDoctorFields.set(!showDoctorFields())">
-              🩺 {{ showDoctorFields() ? 'Hide Doctor' : '+ Doctor (Rx)' }}
-            </button>
-          }
-
-          <!-- Alert if counter phone already registered to someone else -->
-          @if (duplicateCounterCustomer(); as dup) {
-            <div class="duplicate-counter-alert animate-fade-in" style="position: absolute; top: 100%; left: 0; right: 0; background: #fff1f2; border: 1.5px solid #fca5a5; border-radius: 6px; padding: 8px 12px; margin-top: 4px; z-index: 1002; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(190, 18, 60, 0.15);">
-              <div style="font-size: 0.76rem; color: #be123c;">
-                <strong>⚠️ Mobile is registered to "{{ dup.name }}".</strong> Duplicate phone is not allowed.
-              </div>
-              <button type="button" (click)="selectCustomer(dup)" style="background: #be123c; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
-                👤 Attach {{ dup.name }}
-              </button>
-            </div>
-          }
-
-          <!-- Autocomplete Dropdown if search active -->
-          @if (showCustomerDropdown() && customerSearchQuery().trim().length >= 2) {
-            <div class="cust-dropdown-menu-compact animate-fade-in" style="position: absolute; top: 100%; left: 0; right: 0; background: #ffffff; border: 1px solid var(--slate-300); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); z-index: 1000; margin-top: 4px; max-height: 280px; overflow-y: auto;">
-              @if (customerSearchResults().length > 0) {
-                <div class="dropdown-header-tag" style="padding: 6px 10px; font-size: 0.68rem; font-weight: 800; color: var(--slate-500); background: var(--slate-100); letter-spacing: 0.5px;">MATCHING CUSTOMERS</div>
-                <div class="cust-results-list">
-                  @for (c of customerSearchResults(); track (c.phone || c.name)) {
-                    <div class="cust-result-card" (click)="selectCustomer(c)">
-                      <div class="cust-info-block">
-                        <strong class="cust-name">{{ c.name }}</strong>
-                        <span class="cust-phone tabular">📱 {{ c.phone }}</span>
-                        @if (c.pastBillsCount) {
-                          <span class="badge-past-bills">{{ c.pastBillsCount }} Bills</span>
-                        }
-                      </div>
-                      <button type="button" class="btn-attach-cust">➕ Select</button>
-                    </div>
-                  }
-                </div>
-                <!-- Option to add new if not in list -->
-                <div style="padding: 6px 10px; border-top: 1px solid var(--slate-200); background: #f8fafc;">
-                  <button 
-                    type="button" 
-                    (click)="openNewCustomerForm()" 
-                    style="width: 100%; background: #ffffff; color: var(--primary-700); border: 1px dashed var(--primary-600); padding: 6px 10px; border-radius: 4px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                    <span>➕ Register New Customer "{{ customerSearchQuery() }}"</span>
-                  </button>
-                </div>
-              } @else {
-                <!-- No customer found state with prominent Register Button -->
-                <div style="padding: 12px; text-align: center; color: var(--slate-600); font-size: 0.8rem;">
-                  <div style="font-weight: 600; margin-bottom: 8px;">🔍 No customer found for "<strong>{{ customerSearchQuery() }}</strong>"</div>
-                  <button 
-                    type="button" 
-                    (click)="openNewCustomerForm()" 
-                    style="width: 100%; background: var(--primary-700); color: #ffffff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);">
-                    <span>➕ Register & Add New Customer to Directory</span>
-                  </button>
-                </div>
-              }
-            </div>
-          }
-        </div>
-
-        <!-- Inline New Customer Registration Drawer -->
-        @if (showNewCustomerForm()) {
-          <div class="new-cust-card animate-fade-in" style="background: #ffffff; border: 1.5px solid var(--primary-600); border-radius: 8px; padding: 12px; margin-top: 0.5rem; margin-bottom: 0.5rem; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-size: 1.05rem;">👤➕</span>
-                <strong style="font-size: 0.88rem; color: var(--slate-900);">Register New Customer to Store</strong>
-              </div>
-              <button type="button" (click)="cancelNewCustomerForm()" style="background: none; border: none; font-size: 1rem; cursor: pointer; color: var(--slate-500); padding: 2px;">✕</button>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-              <div>
-                <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--slate-600); margin-bottom: 2px;">Full Name <span class="text-danger">*</span></label>
-                <input 
-                  type="text" 
-                  [ngModel]="newCustomerName()" 
-                  (ngModelChange)="newCustomerName.set($event)"
-                  placeholder="e.g. Ramesh Sharma" 
-                  style="width: 100%; padding: 6px 8px; border: 1px solid var(--slate-300); border-radius: 4px; font-size: 0.82rem; box-sizing: border-box;"
-                />
-              </div>
-              <div>
-                <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--slate-600); margin-bottom: 2px;">Mobile Number <span class="text-danger">*</span></label>
-                <input 
-                  type="tel" 
-                  [ngModel]="newCustomerPhone()" 
-                  (ngModelChange)="newCustomerPhone.set($event)"
-                  placeholder="10-digit mobile" 
-                  style="width: 100%; padding: 6px 8px; border: 1px solid var(--slate-300); border-radius: 4px; font-size: 0.82rem; box-sizing: border-box; font-family: monospace;"
-                />
-              </div>
-            </div>
-
-            <!-- Duplicate Phone Alert: Show existing customer name and block duplicate -->
-            @if (duplicateNewCustomer(); as dup) {
-              <div class="duplicate-phone-alert animate-fade-in" style="background: #fff1f2; border: 1.5px solid #fca5a5; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-                <div style="font-size: 0.78rem; color: #be123c; line-height: 1.4;">
-                  <strong>⚠️ Mobile already registered to "{{ dup.name }}".</strong><br/>
-                  <span>Duplicate phone numbers are not permitted. Use existing customer record instead.</span>
-                </div>
-                <button type="button" (click)="selectCustomer(dup)" style="background: #be123c; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: flex; align-items: center; gap: 4px;">
-                  👤 Use Existing: {{ dup.name }}
-                </button>
-              </div>
-            }
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
-              <div>
-                <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--slate-600); margin-bottom: 2px;">Address (Optional)</label>
-                <input 
-                  type="text" 
-                  [ngModel]="newCustomerAddress()" 
-                  (ngModelChange)="newCustomerAddress.set($event)"
-                  placeholder="Flat / Street / Area" 
-                  style="width: 100%; padding: 6px 8px; border: 1px solid var(--slate-300); border-radius: 4px; font-size: 0.82rem; box-sizing: border-box;"
-                />
-              </div>
-              <div>
-                <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--slate-600); margin-bottom: 2px;">Email (Optional)</label>
-                <input 
-                  type="email" 
-                  [ngModel]="newCustomerEmail()" 
-                  (ngModelChange)="newCustomerEmail.set($event)"
-                  placeholder="email@example.com" 
-                  style="width: 100%; padding: 6px 8px; border: 1px solid var(--slate-300); border-radius: 4px; font-size: 0.82rem; box-sizing: border-box;"
-                />
-              </div>
-            </div>
-
-            <div style="display: flex; justify-content: flex-end; gap: 8px;">
-              <button type="button" class="btn btn-secondary btn-sm" (click)="cancelNewCustomerForm()" style="padding: 5px 12px; font-size: 0.75rem;">Cancel</button>
-              <button 
-                type="button" 
-                class="btn btn-primary btn-sm" 
-                [disabled]="!canRegisterNewCustomer()" 
-                (click)="registerNewCustomer()"
-                style="padding: 5px 16px; font-size: 0.75rem; font-weight: 700; background: var(--primary-700); color: white; border: none; border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                @if (isRegistering()) { ⏳ Saving... } @else { ✓ Register & Attach to Bill }
-              </button>
-            </div>
-          </div>
-        }
-      }
-
-      <!-- Collapsible Past Records Drawer -->
-      @if (selectedCustomer() && showPastHistory()) {
-        <div class="past-records-drawer animate-fade-in">
-          <div class="drawer-header">
-            <div class="drawer-title">
-              <span class="icon">📜</span>
-              <span>Past Purchases for <strong>{{ selectedCustomer()?.name }}</strong></span>
-            </div>
-            <span class="drawer-count tabular">{{ customerPastInvoices().length }} Previous Invoices</span>
-          </div>
-
-          @if (isLoadingPastInvoices()) {
-            <div class="no-past-records"><p>Loading records...</p></div>
-          } @else if (customerPastInvoices().length === 0) {
-            <div class="no-past-records"><p>No previous billing records found.</p></div>
-          } @else {
-            <div class="past-invoices-list">
-              @for (inv of customerPastInvoices(); track (inv.id || inv.invoiceNumber)) {
-                <div class="past-invoice-card">
-                  <div class="inv-card-header">
-                    <div class="inv-meta-left">
-                      <span class="inv-num font-bold">#{{ inv.invoiceNumber }}</span>
-                      <span class="inv-date">📅 {{ inv.timestamp | date:'mediumDate' }}</span>
-                      @if (inv.doctorName) {
-                        <span class="inv-doc">🩺 Dr. {{ inv.doctorName }}</span>
-                      }
-                    </div>
-                    <div class="inv-meta-right">
-                      <span class="inv-amount tabular font-bold">₹{{ inv.grandTotal | number:'1.2-2' }}</span>
-                      <button type="button" class="btn-repeat-bill" (click)="repeatEntireInvoice(inv)">🔄 Re-add All</button>
-                    </div>
+                    min="1"
+                    class="qty-input tabular"
+                    />
+                    <button type="button" class="btn-qty" (click)="updateQty(item.id, item.quantity + 1)">+</button>
                   </div>
-                  <div class="inv-medicines-grid">
-                    @for (item of inv.items; track (item.id || item.medicineName)) {
-                      <div class="past-med-chip">
-                        <span class="brand-name">{{ item.medicineName || item.medicine?.brandName }}</span>
-                        <span class="qty-rate tabular">Qty: {{ item.quantity }} • ₹{{ item.total | number:'1.2-2' }}</span>
-                        <button type="button" class="btn-add-past-med" (click)="addPastMedicineToCart(item)">+ Add</button>
-                      </div>
-                    }
+                </td>
+
+                <!-- Unit Rate -->
+                <td class="tabular">
+                  <div class="rate-box">
+                    <span class="sale-rate">₹{{ item.unitPrice | number:'1.2-2' }}</span>
+                    <span class="mrp-rate">MRP ₹{{ item.mrp | number:'1.2-2' }}</span>
                   </div>
-                </div>
-              }
-            </div>
-          }
-        </div>
-      }
+                </td>
 
-      <!-- Doctor & Regulatory Fields (Shown automatically on Schedule H or when toggled) -->
-      @if (hasScheduleH() || showDoctorFields()) {
-        <div class="doc-regulatory-bar animate-fade-in" [class.schedule-h-active]="hasScheduleH()">
-          @if (hasScheduleH()) {
-            <div class="reg-tag">
-              <span class="badge badge-schedule-h">⚠️ Schedule H/H1 Regulatory Mandate</span>
-              <span class="reg-subtext">RMP Doctor details required by law</span>
-            </div>
-          }
-          <div class="doc-inputs-row">
-            <div class="doc-field">
-              <label>Doctor Name <span class="text-danger" *ngIf="hasScheduleH()">*</span></label>
-              <input 
-                id="pos-doctor-name-input"
-                type="text" 
-                [ngModel]="doctorName()" 
-                (ngModelChange)="doctorName.set($event)"
-                placeholder="Dr. Prescribing Physician" 
-                class="form-control"
-                [class.border-danger]="hasScheduleH() && !doctorName().trim()"
-              />
-            </div>
-            <div class="doc-field">
-              <label>Doctor MCI / State Reg # <span class="text-danger" *ngIf="hasScheduleH()">*</span></label>
-              <input 
-                id="pos-doctor-reg-input"
-                type="text" 
-                [ngModel]="doctorRegNo()" 
-                (ngModelChange)="doctorRegNo.set($event)"
-                placeholder="MCI-12345 / State Reg" 
-                class="form-control tabular"
-                [class.border-danger]="hasScheduleH() && !doctorRegNo().trim()"
-              />
-            </div>
-            @if (!hasScheduleH()) {
-              <button type="button" class="btn-hide-doc" (click)="showDoctorFields.set(false)" title="Hide Doctor Details">✕</button>
-            }
-          </div>
-        </div>
-      }
-    </div>
+                <!-- Discount % -->
+                <td>
+                  <input
+                    type="number"
+                    [ngModel]="item.discountPercent"
+                    (ngModelChange)="updateDisc(item.id, $event)"
+                    min="0"
+                    max="50"
+                    class="disc-input tabular"
+                    />
+                  </td>
 
-    <!-- Checkout Footer -->
-    <div class="checkout-footer">
-      <!-- Payment Mode Selector -->
-      <div class="payment-selector">
-        <span class="payment-label">Payment Mode:</span>
-        <div class="payment-buttons">
-          <button 
-            type="button" 
-            class="pay-btn" 
-            [class.active]="selectedPaymentMode() === 'CASH'"
-            (click)="setPaymentMode('CASH')">
-            💵 Cash (F9)
-          </button>
+                  <!-- Tax Rate -->
+                  <td class="tabular">
+                    <span class="tax-tag">{{ item.gstRate }}%</span>
+                    <span class="tax-amt">₹{{ item.taxAmount | number:'1.2-2' }}</span>
+                  </td>
 
-          <button 
-            type="button" 
-            class="pay-btn" 
-            [class.active]="selectedPaymentMode() === 'UPI'"
-            (click)="setPaymentMode('UPI')">
-            📱 UPI QR
-          </button>
+                  <!-- Line Total -->
+                  <td class="tabular text-right font-bold total-cell">
+                    ₹{{ item.total | number:'1.2-2' }}
+                  </td>
 
-          <button 
-            type="button" 
-            class="pay-btn" 
-            [class.active]="selectedPaymentMode() === 'CARD'"
-            (click)="setPaymentMode('CARD')">
-            💳 Card
-          </button>
-
-          <button 
-            type="button" 
-            class="pay-btn pay-khata" 
-            [class.active]="selectedPaymentMode() === 'KHATA'"
-            (click)="setPaymentMode('KHATA')">
-            📖 Khata
-          </button>
-        </div>
-      </div>
-
-      <!-- Financial Totals & Complete Button -->
-      <div class="bill-totals-box">
-        <div class="totals-breakdown">
-          <div class="tot-line">
-            <span>Subtotal:</span>
-            <span class="tabular">₹{{ subtotal() | number:'1.2-2' }}</span>
-          </div>
-
-          @if (totalDiscount() > 0) {
-            <div class="tot-line text-success">
-              <span>Disc:</span>
-              <span class="tabular">- ₹{{ totalDiscount() | number:'1.2-2' }}</span>
-            </div>
-          }
-
-          <div class="tot-line">
-            <span>GST:</span>
-            <span class="tabular">₹{{ totalTax() | number:'1.2-2' }}</span>
-          </div>
-
-          <div class="grand-total-row">
-            <span>Total:</span>
-            <span class="grand-total-amount tabular">₹{{ grandTotal() | number:'1.2-2' }}</span>
-          </div>
-        </div>
-
-        <button 
-          type="button" 
-          class="btn btn-primary btn-checkout" 
-          [disabled]="cart().length === 0 || isBillingBlockedByCompliance()"
-          [class.btn-blocked]="isBillingBlockedByCompliance()"
-          (click)="completeSale()">
-          @if (isBillingBlockedByCompliance()) {
-            <span>⛔ Fill Doctor Details</span>
-          } @else {
-            <span>✓ Complete & Print Bill</span>
-            <span class="shortcut-tag">F9</span>
-          }
-        </button>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- Right Sidebar: Instant Drug Search & In-Stock Catalog -->
-  <div class="search-section medi-card">
-    <div class="search-header">
-      <div class="search-field-wrap">
-        <span class="search-icon">🔍</span>
-        <input 
-          id="pos-search-input"
-          type="text" 
-          [ngModel]="searchQuery()" 
-          (ngModelChange)="onMedicineSearchInput($event)"
-          (keydown.enter)="handleSearchEnter()"
-          placeholder="Search medicine, salt, barcode (F2)..."
-          class="pos-search-field"
-          autofocus
-        />
-        @if (isSearchingMedicines()) {
-          <span class="med-searching-badge">⚡ Searching...</span>
-        }
-        @if (searchQuery()) {
-          <button type="button" class="btn-clear" (click)="searchQuery.set(''); onMedicineSearchInput('')">✕</button>
-        }
-      </div>
-
-      <!-- Live Barcode / QR Camera Scanner Launch Button -->
-      <button 
-        type="button" 
-        class="btn-scanner-launch" 
-        (click)="showScannerModal.set(true)"
-        title="Open Live Camera Barcode & QR Scanner (Press F4)">
-        <span class="scanner-icon">📷</span>
-        <span class="scanner-label">Scan Barcode</span>
-        <span class="shortcut-pill">F4</span>
-      </button>
-    </div>
-
-    <!-- Scanner Feedback Toast -->
-    @if (scanToastMessage()) {
-      <div class="scan-toast-banner">
-        <span class="toast-icon">⚡</span>
-        <span class="toast-text">{{ scanToastMessage() }}</span>
-      </div>
-    }
-
-    <!-- Search Results / Catalog Items -->
-    <div class="medicine-results-list">
-      @if (searchQuery()) {
-        <div class="results-meta">
-          {{ searchResults().length }} results for "{{ searchQuery() }}"
-        </div>
-
-        @for (med of searchResults(); track med.id) {
-          <div class="med-item-card" (click)="onSelectMedicine(med)">
-            <div class="med-card-top">
-              <span class="brand-title">{{ med.brandName }}</span>
-              <span class="pack-badge tabular">{{ med.packaging }}</span>
-            </div>
-
-            <div class="generic-salt">{{ med.genericName }}</div>
-
-            <div class="med-card-bottom">
-              <div class="stock-rack">
-                <span class="stock-val tabular" [class.text-danger]="med.totalStockPacks <= med.reorderLevel">
-                  Stock: {{ med.totalStockPacks }}
-                </span>
-                <span class="rack tabular">📍 {{ med.rackLocation }}</span>
-              </div>
-
-              <div class="price-action">
-                <div class="price tabular">
-                  <span class="sale">₹{{ med.batches[0].salePrice | number:'1.2-2' }}</span>
-                  <span class="mrp">₹{{ med.batches[0].mrp | number:'1.2-2' }}</span>
-                </div>
-                <button type="button" class="btn-add">+ Add</button>
-              </div>
-            </div>
-
-            @if (med.batches.length > 1) {
-              <div class="batches-tag tabular">
-                {{ med.batches.length }} batches available
-              </div>
-            }
-          </div>
-        } @empty {
-          <div class="no-results med-not-in-db">
-            <span class="icon">💊</span>
-            <h4 class="not-found-title">"{{ searchQuery() }}" not in store inventory</h4>
-            <button 
-              type="button" 
-              class="btn-add-missing-med" 
-              (click)="openAddMedicineModal(searchQuery())">
-              ➕ Add to Master
-            </button>
-          </div>
-        }
-      } @else {
-        <!-- Fast Add / Popular Counter Medicines -->
-        <div class="popular-header">
-          <span>⚡ Quick Counter Picks</span>
-        </div>
-
-        @for (med of medicines().slice(0, 7); track med.id) {
-          <div class="med-item-card" (click)="onSelectMedicine(med)">
-            <div class="med-card-top">
-              <span class="brand-title">{{ med.brandName }}</span>
-              <span class="pack-badge tabular">{{ med.packaging }}</span>
-            </div>
-
-            <div class="generic-salt">{{ med.genericName }}</div>
-
-            <div class="med-card-bottom">
-              <div class="stock-rack">
-                <span class="stock-val tabular" [class.text-danger]="med.totalStockPacks <= med.reorderLevel">
-                  Stock: {{ med.totalStockPacks }}
-                </span>
-                <span class="rack tabular">📍 {{ med.rackLocation }}</span>
-              </div>
-
-              <div class="price-action">
-                <div class="price tabular">
-                  <span class="sale">₹{{ med.batches[0].salePrice | number:'1.2-2' }}</span>
-                </div>
-                <button type="button" class="btn-add">+ Add</button>
-              </div>
-            </div>
-          </div>
-        }
-      }
-    </div>
-  </div>
-
-</div>
-
-<!-- UPI QR Code Modal Popup -->
-@if (showUpiQrModal()) {
-  <div class="modal-overlay" (click)="showUpiQrModal.set(false)">
-    <div class="modal-content upi-modal" (click)="$event.stopPropagation()">
-      <div class="upi-header">
-        <div class="upi-title">
-          <span class="icon">📱</span>
-          <span>Instant UPI Payment</span>
-        </div>
-        <button type="button" class="btn-close" (click)="showUpiQrModal.set(false)">✕</button>
-      </div>
-
-      <div class="upi-body">
-        <div class="amount-tag">
-          <span>Amount Payable:</span>
-          <span class="amount tabular">₹{{ grandTotal() | number:'1.2-2' }}</span>
-        </div>
-
-        <!-- Dynamic Simulated QR Code Visual -->
-        <div class="qr-code-frame">
-          <svg width="180" height="180" viewBox="0 0 100 100" fill="currentColor">
-            <rect width="100" height="100" fill="#ffffff"/>
-            <!-- Outer Markers -->
-            <rect x="5" y="5" width="25" height="25" fill="#0f172a" rx="2"/>
-            <rect x="9" y="9" width="17" height="17" fill="#ffffff" rx="1"/>
-            <rect x="13" y="13" width="9" height="9" fill="#0f172a"/>
-
-            <rect x="70" y="5" width="25" height="25" fill="#0f172a" rx="2"/>
-            <rect x="74" y="9" width="17" height="17" fill="#ffffff" rx="1"/>
-            <rect x="78" y="13" width="9" height="9" fill="#0f172a"/>
-
-            <rect x="5" y="70" width="25" height="25" fill="#0f172a" rx="2"/>
-            <rect x="9" y="74" width="17" height="17" fill="#ffffff" rx="1"/>
-            <rect x="13" y="78" width="9" height="9" fill="#0f172a"/>
-
-            <!-- Pattern Dots -->
-            <rect x="35" y="10" width="6" height="6" fill="#0f766e"/>
-            <rect x="45" y="10" width="8" height="6" fill="#0f172a"/>
-            <rect x="58" y="10" width="6" height="6" fill="#0f766e"/>
-
-            <rect x="35" y="22" width="12" height="6" fill="#0f172a"/>
-            <rect x="52" y="22" width="10" height="6" fill="#0f766e"/>
-
-            <rect x="10" y="35" width="6" height="10" fill="#0f172a"/>
-            <rect x="22" y="35" width="8" height="6" fill="#0f766e"/>
-            <rect x="35" y="35" width="14" height="14" fill="#0f172a"/>
-            <rect x="55" y="35" width="8" height="8" fill="#0f766e"/>
-            <rect x="70" y="35" width="18" height="8" fill="#0f172a"/>
-
-            <rect x="10" y="50" width="14" height="6" fill="#0f766e"/>
-            <rect x="30" y="52" width="8" height="10" fill="#0f172a"/>
-            <rect x="44" y="52" width="18" height="6" fill="#0f766e"/>
-            <rect x="72" y="48" width="16" height="12" fill="#0f172a"/>
-
-            <rect x="35" y="72" width="8" height="16" fill="#0f172a"/>
-            <rect x="48" y="72" width="12" height="8" fill="#0f766e"/>
-            <rect x="65" y="72" width="8" height="16" fill="#0f172a"/>
-            <rect x="78" y="72" width="12" height="8" fill="#0f172a"/>
-          </svg>
-          <span class="qr-vpa tabular">UPI ID: medicare&#64;icici</span>
-        </div>
-
-        <p class="qr-instruction">Scan with any UPI App: GPay, PhonePe, Paytm, BHIM</p>
-
-        <button type="button" class="btn btn-primary btn-lg" style="width: 100%;" (click)="completeSale('UPI')">
-          ✓ Payment Received, Complete & Print Bill
-        </button>
-      </div>
-    </div>
-  </div>
-}
-
-<!-- Invoice Modal Popup on Complete Sale -->
-@if (showInvoiceModal() && completedInvoice()) {
-  <app-invoice-modal 
-    [invoice]="completedInvoice()!" 
-    (closed)="showInvoiceModal.set(false)">
-  </app-invoice-modal>
-}
-
-<!-- Live Barcode / QR Scanner Modal -->
-@if (showScannerModal()) {
-  <app-barcode-scanner-modal
-    (closed)="showScannerModal.set(false)"
-    (scanned)="onBarcodeScanned($event)">
-  </app-barcode-scanner-modal>
-}
-
-<!-- Add Medicine Modal Popup when Medicine Not in DB -->
-@if (showAddMedicineModal()) {
-  <app-add-medicine-modal 
-    [initialBrandName]="prefillMedicineName()" 
-    (closed)="showAddMedicineModal.set(false)"
-    (medicineAdded)="onMedicineAdded($event)">
-  </app-add-medicine-modal>
-}
-
-<!-- Khata Partial/Full Settlement Modal -->
-@if (showKhataSettlementModal() && khataSettlementCustomer(); as kc) {
-  <div class="modal-overlay" (click)="showKhataSettlementModal.set(false)">
-    <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 440px; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
-        <h3 style="margin: 0; font-size: 1.1rem; color: #1e293b; display: flex; align-items: center; gap: 6px;">
-          💰 Settle Khata Debt
-        </h3>
-        <button type="button" class="btn-close" (click)="showKhataSettlementModal.set(false)" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
-      </div>
-
-      <div style="background: #f8fafc; padding: 10px; border-radius: 6px; margin-bottom: 1rem;">
-        <div style="font-weight: 600; font-size: 0.95rem;">{{ kc.name }}</div>
-        <div style="font-size: 0.82rem; color: #64748b;">Phone: {{ kc.phone || 'N/A' }}</div>
-        <div style="margin-top: 6px; font-size: 0.9rem; color: #be123c;">
-          Current Outstanding: <strong>₹{{ kc.khataBalance | number:'1.2-2' }}</strong>
-        </div>
-      </div>
-
-      @if (khataSuccessMsg()) {
-        <div style="padding: 10px; background: #dcfce7; color: #15803d; border-radius: 6px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem;">
-          {{ khataSuccessMsg() }}
-        </div>
-      }
-
-      <div style="margin-bottom: 1rem;">
-        <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 4px;">Settlement Amount (₹)</label>
-        <input 
-          type="number" 
-          [ngModel]="khataPaymentAmount()" 
-          (ngModelChange)="khataPaymentAmount.set($event)" 
-          min="1" 
-          [max]="kc.khataBalance || 999999"
-          class="fast-input" 
-          style="width: 100%; font-size: 1.1rem; font-weight: 700; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px;"
-        />
-      </div>
-
-      <div style="margin-bottom: 1rem;">
-        <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 4px;">Payment Received Via</label>
-        <div style="display: flex; gap: 8px;">
-          <button 
-            type="button" 
-            class="btn btn-sm" 
-            [style.background]="khataPaymentMode() === 'CASH' ? '#0f766e' : '#f1f5f9'"
-            [style.color]="khataPaymentMode() === 'CASH' ? 'white' : '#334155'"
-            (click)="khataPaymentMode.set('CASH')" 
-            style="flex: 1; padding: 6px; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;">
-            💵 Cash
-          </button>
-          <button 
-            type="button" 
-            class="btn btn-sm" 
-            [style.background]="khataPaymentMode() === 'UPI' ? '#0f766e' : '#f1f5f9'"
-            [style.color]="khataPaymentMode() === 'UPI' ? 'white' : '#334155'"
-            (click)="khataPaymentMode.set('UPI')" 
-            style="flex: 1; padding: 6px; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;">
-            📱 UPI / QR
-          </button>
-        </div>
-      </div>
-
-      <div style="margin-bottom: 1.25rem;">
-        <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 4px;">Receipt Notes (Optional)</label>
-        <input 
-          type="text" 
-          [ngModel]="khataNotes()" 
-          (ngModelChange)="khataNotes.set($event)" 
-          placeholder="e.g. Paid in full by brother" 
-          style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem;"
-        />
-      </div>
-
-      <div style="display: flex; gap: 8px; justify-content: flex-end;">
-        <button type="button" class="btn btn-secondary btn-sm" (click)="showKhataSettlementModal.set(false)">Cancel</button>
-        <button 
-          type="button" 
-          class="btn btn-primary btn-sm" 
-          [disabled]="isSettlingKhata() || khataPaymentAmount() <= 0" 
-          (click)="submitKhataSettlement()">
-          @if (isSettlingKhata()) { ⏳ Processing... } @else { ✓ Record Payment & Update Khata }
-        </button>
-      </div>
-    </div>
-  </div>
-}
-
-<!-- Salt / Generic Alternative Substitute Modal -->
-@if (showSaltSubstituteModal() && saltSubstituteTargetItem(); as tgt) {
-  <div class="modal-overlay" (click)="showSaltSubstituteModal.set(false)">
-    <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 600px; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
-        <div>
-          <h3 style="margin: 0; font-size: 1.1rem; color: #1e293b; display: flex; align-items: center; gap: 6px;">
-            🔄 Salt / Generic Bioequivalent Substitutes
-          </h3>
-          <p style="margin: 2px 0 0; font-size: 0.8rem; color: #64748b;">
-            Active Composition: <strong>{{ tgt.medicine.genericName || 'Same Salt' }}</strong>
-          </p>
-        </div>
-        <button type="button" class="btn-close" (click)="showSaltSubstituteModal.set(false)" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
-      </div>
-
-      <div style="background: #f1f5f9; padding: 10px; border-radius: 6px; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
-        <div>
-          <div style="font-weight: 700; color: #0f172a;">Current: {{ tgt.medicine.brandName }}</div>
-          <div style="font-size: 0.75rem; color: #64748b;">{{ tgt.medicine.manufacturer }} • Batch: {{ tgt.selectedBatch.batchNumber }}</div>
-        </div>
-        <div style="text-align: right;">
-          <div style="font-weight: 800; font-size: 1.1rem; color: #0f766e;">₹{{ tgt.unitPrice | number:'1.2-2' }}</div>
-          <div style="font-size: 0.72rem; color: #64748b;">per {{ tgt.saleType === 'FULL_PACK' ? 'pack' : 'loose unit' }}</div>
-        </div>
-      </div>
-
-      <h4 style="font-size: 0.85rem; font-weight: 700; color: #475569; margin: 0 0 0.5rem;">In-Stock Bioequivalent Alternatives:</h4>
-
-      @if (saltAlternatives().length > 0) {
-        <div style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
-          @for (alt of saltAlternatives(); track alt.medicine.id) {
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff;">
-              <div>
-                <div style="font-weight: 700; color: #1e293b;">{{ alt.medicine.brandName }}</div>
-                <div style="font-size: 0.75rem; color: #64748b;">
-                  {{ alt.medicine.manufacturer }} • Batch: {{ alt.batch.batchNumber }} (Exp: {{ alt.batch.expiryDate }})
-                </div>
-                <div style="font-size: 0.72rem; color: #0f766e; font-weight: 600; margin-top: 2px;">
-                  Stock: {{ alt.batch.stockPacks }} packs available
-                </div>
-              </div>
-
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <div style="text-align: right;">
-                  <div style="font-weight: 800; font-size: 1.05rem; color: #15803d;">
-                    ₹{{ (tgt.saleType === 'FULL_PACK' ? alt.packPrice : alt.loosePrice) | number:'1.2-2' }}
-                  </div>
-                  @if (alt.savings > 0) {
-                    <div style="font-size: 0.72rem; color: #16a34a; font-weight: 700;">
-                      Save ₹{{ alt.savings | number:'1.2-2' }}!
+                  <!-- Remove -->
+                  <td>
+                    <button type="button" class="btn-del" (click)="removeItem(item.id)" title="Remove Item">✕</button>
+                  </td>
+                </tr>
+                } @empty {
+                <tr>
+                  <td colspan="8" class="empty-cart-state">
+                    <div class="empty-wrap">
+                      <span class="empty-cart-icon">🛒</span>
+                      <h3>Counter Cart is Empty</h3>
+                      <p>Search medicines from the right panel or scan barcode to add items to this bill.</p>
+                      <span class="tip">Tip: Press <kbd>F2</kbd> anytime to jump to search.</span>
                     </div>
-                  }
-                </div>
-                <button 
-                  type="button" 
-                  class="btn btn-sm btn-primary" 
-                  (click)="replaceItemWithSubstitute(alt)"
-                  style="font-size: 0.78rem; padding: 6px 12px; border-radius: 6px; background: #0f766e; color: white; border: none; font-weight: 600; cursor: pointer;">
-                  Replace
-                </button>
-              </div>
-            </div>
-          }
-        </div>
-      } @else {
-        <div style="padding: 1.5rem; text-align: center; color: #64748b; background: #f8fafc; border-radius: 8px;">
-          <p style="margin: 0; font-size: 0.9rem;">No other in-stock medicines found matching active ingredient '{{ tgt.medicine.genericName }}'.</p>
-        </div>
-      }
-    </div>
-  </div>
-}
-
-<!-- Sales Returns & Refunds Modal -->
-@if (showSalesReturnModal()) {
-  <div class="modal-overlay" (click)="showSalesReturnModal.set(false)">
-    <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 680px; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
-        <h3 style="margin: 0; font-size: 1.15rem; color: #1e293b; display: flex; align-items: center; gap: 6px;">
-          🔄 Sales Return & Credit Note
-        </h3>
-        <button type="button" class="btn-close" (click)="showSalesReturnModal.set(false)" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
-      </div>
-
-      <!-- Bill Search Input -->
-      <div style="display: flex; gap: 8px; margin-bottom: 1rem;">
-        <input 
-          type="text" 
-          [ngModel]="returnInvoiceNumber()" 
-          (ngModelChange)="returnInvoiceNumber.set($event)"
-          (keyup.enter)="lookupReturnInvoice()"
-          placeholder="Enter Invoice Number (e.g. INV-202409...)" 
-          style="flex: 1; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem;"
-        />
-        <button 
-          type="button" 
-          class="btn btn-primary btn-sm" 
-          [disabled]="isLookingUpReturnInvoice() || !returnInvoiceNumber().trim()" 
-          (click)="lookupReturnInvoice()"
-          style="padding: 8px 16px; font-weight: 600;">
-          @if (isLookingUpReturnInvoice()) { ⏳ Fetching... } @else { 🔍 Fetch Bill }
-        </button>
-      </div>
-
-      @if (returnSuccessMessage()) {
-        <div style="padding: 12px; background: #dcfce7; color: #15803d; border-radius: 6px; font-size: 0.88rem; font-weight: 600; margin-bottom: 1rem;">
-          ✓ {{ returnSuccessMessage() }}
-        </div>
-      }
-
-      @if (returnInvoice(); as inv) {
-        <div style="background: #f8fafc; padding: 10px 14px; border-radius: 8px; margin-bottom: 1rem; display: flex; justify-content: space-between; font-size: 0.85rem;">
-          <div>
-            <div><strong>Invoice:</strong> {{ inv.invoiceNumber }} ({{ inv.timestamp | date:'short' }})</div>
-            <div><strong>Customer:</strong> {{ inv.customer?.name || 'Walk-in' }} • {{ inv.customer?.phone || 'No phone' }}</div>
-          </div>
-          <div style="text-align: right;">
-            <div><strong>Original Total:</strong> ₹{{ inv.grandTotal | number:'1.2-2' }}</div>
-            <div><strong>Mode:</strong> {{ inv.paymentMode }}</div>
-          </div>
-        </div>
-
-        <h4 style="font-size: 0.85rem; font-weight: 700; color: #475569; margin: 0 0 0.5rem;">Select Items & Quantities to Return:</h4>
-
-        <div style="max-height: 220px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 1rem;">
-          <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
-            <thead style="background: #f1f5f9; position: sticky; top: 0;">
-              <tr>
-                <th style="padding: 6px 10px; width: 5%;"></th>
-                <th style="padding: 6px 10px; text-align: left;">Medicine / Batch</th>
-                <th style="padding: 6px 10px; text-align: center;">Sold</th>
-                <th style="padding: 6px 10px; text-align: center;">Return Qty</th>
-                <th style="padding: 6px 10px; text-align: right;">Refund (₹)</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of inv.items; track item.id) {
-                @if (returnItemsMap()[item.id]; as row) {
-                  <tr [style.background]="row.selected ? '#f0fdf4' : 'transparent'" style="border-bottom: 1px solid #f1f5f9;">
-                    <td style="padding: 6px 10px; text-align: center;">
-                      <input 
-                        type="checkbox" 
-                        [checked]="row.selected" 
-                        [disabled]="row.maxQty <= 0"
-                        (change)="toggleReturnItemSelection(item.id)"
-                      />
-                    </td>
-                    <td style="padding: 6px 10px;">
-                      <div style="font-weight: 600;">{{ item.medicine.brandName }}</div>
-                      <div style="font-size: 0.72rem; color: #64748b;">
-                        Batch: {{ item.selectedBatch.batchNumber }} (Exp: {{ item.selectedBatch.expiryDate }})
-                      </div>
-                    </td>
-                    <td style="padding: 6px 10px; text-align: center;">{{ item.quantity }}</td>
-                    <td style="padding: 6px 10px; text-align: center;">
-                      @if (row.maxQty > 0) {
-                        <input 
-                          type="number" 
-                          [ngModel]="row.returnQty" 
-                          (ngModelChange)="updateReturnItemQty(item.id, $event)"
-                          [disabled]="!row.selected"
-                          min="1" 
-                          [max]="row.maxQty"
-                          style="width: 55px; text-align: center; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px;"
-                        />
-                      } @else {
-                        <span style="font-size: 0.72rem; color: #dc2626;">Already Returned</span>
-                      }
-                    </td>
-                    <td style="padding: 6px 10px; text-align: right; font-weight: 700;">
-                      ₹{{ row.totalRefund | number:'1.2-2' }}
-                    </td>
-                  </tr>
-                }
+                  </td>
+                </tr>
               }
             </tbody>
           </table>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem;">
-          <div>
-            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 4px;">Return Reason</label>
-            <select 
-              [ngModel]="returnReason()" 
-              (ngModelChange)="returnReason.set($event)"
-              style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem;">
-              <option value="Customer Return - Not Required">Customer Return - Not Required</option>
-              <option value="Doctor Changed Prescription">Doctor Changed Prescription</option>
-              <option value="Wrong Medicine Dispensed">Wrong Medicine Dispensed</option>
-              <option value="Adverse Reaction / Defective">Adverse Reaction / Defective</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
+        <!-- Compact Customer & Rx Section -->
+        <div class="customer-section-compact">
+          @if (selectedCustomer(); as cust) {
+            <!-- Attached Customer Chip Bar -->
+            <div class="attached-cust-strip animate-fade-in">
+              <div class="cust-info-pill">
+                <span class="avatar-icon">👤</span>
+                <strong class="cust-name">{{ cust.name }}</strong>
+                <span class="cust-phone tabular">{{ cust.phone || 'No phone' }}</span>
+                <span class="cust-stat tabular">{{ customerPastInvoices().length }} Past Visits (₹{{ customerTotalSpent() | number:'1.0-0' }})</span>
+              </div>
 
-          <div>
-            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 4px;">Refund Method</label>
-            <select 
-              [ngModel]="returnRefundMode()" 
-              (ngModelChange)="returnRefundMode.set($event)"
-              style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem;">
-              <option value="CASH">Cash Refund</option>
-              <option value="UPI">UPI Refund</option>
-              <option value="KHATA_CREDIT">Credit to Customer Khata</option>
-            </select>
-          </div>
-        </div>
+              <div class="strip-actions">
+                <button type="button" class="btn-sm-strip" (click)="togglePastHistory()" [class.active]="showPastHistory()">
+                  <span>📜 {{ showPastHistory() ? 'Hide Records' : 'Past Records' }} ({{ customerPastInvoices().length }})</span>
+                </button>
+                <button type="button" class="btn-sm-strip btn-detach" (click)="detachCustomer()" title="Switch Customer">
+                  ✕ Switch
+                </button>
+              </div>
+            </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 1rem;">
-          <div>
-            <span style="font-size: 0.85rem; color: #64748b;">Total Refund Amount:</span>
-            <span style="font-size: 1.3rem; font-weight: 800; color: #0f766e; margin-left: 6px;">₹{{ returnTotalRefundAmount | number:'1.2-2' }}</span>
-          </div>
+            <!-- Outstanding Khata Debt Alert Banner -->
+            @if (cust.khataBalance && cust.khataBalance > 0) {
+              <div class="khata-debt-banner animate-fade-in" style="margin-top: 8px; padding: 8px 12px; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem;">
+                <div style="display: flex; align-items: center; gap: 8px; color: #be123c;">
+                  <span style="font-size: 1.1rem;">⚠️</span>
+                  <span><strong>Outstanding Khata Debt:</strong> ₹{{ cust.khataBalance | number:'1.2-2' }}</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button type="button" (click)="openKhataSettlement(cust)" style="background: #e11d48; color: white; border: none; border-radius: 4px; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+                    💰 Settle Debt
+                  </button>
+                  <a [href]="getKhataWhatsAppReminderUrl(cust)" target="_blank" style="background: #25d366; color: white; border: none; border-radius: 4px; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                    📱 WhatsApp Reminder
+                  </a>
+                </div>
+              </div>
+            }
+          } @else {
+            <!-- Fast Counter Customer Strip (Name + Phone + Quick Save + Doctor Toggle) -->
+            <div class="cust-fast-bar">
+              <div class="fast-field name-field">
+                <span class="field-icon">👤</span>
+                <input
+                  id="pos-customer-search-input"
+                  type="text"
+                  [ngModel]="customerName()"
+                  (ngModelChange)="onCustomerNameInput($event)"
+                  placeholder="Walk-in Customer (F3)"
+                  class="fast-input"
+                  autocomplete="off"
+                  />
+                </div>
 
-          <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn btn-secondary btn-sm" (click)="showSalesReturnModal.set(false)">Cancel</button>
-            <button 
-              type="button" 
-              class="btn btn-primary btn-sm" 
-              [disabled]="isProcessingReturn() || returnTotalRefundAmount <= 0" 
-              (click)="submitSalesReturn()">
-              @if (isProcessingReturn()) { ⏳ Processing... } @else { ✓ Process Return & Replenish Stock }
-            </button>
-          </div>
-        </div>
-      }
-    </div>
-  </div>
-}
+                <div class="fast-field phone-field">
+                  <span class="field-icon">📱</span>
+                  <input
+                    type="tel"
+                    [ngModel]="customerPhone()"
+                    (ngModelChange)="onCustomerPhoneInput($event)"
+                    placeholder="Mobile Number"
+                    class="fast-input tabular"
+                    autocomplete="off"
+                    />
+                    @if (canSaveCurrentCustomer()) {
+                      <button type="button" class="btn-pill-save" [disabled]="isRegistering()" (click)="saveCurrentCustomerToDb()" title="Save Customer to Directory">
+                        @if (isRegistering()) { ⏳ } @else { 💾 Save }
+                        </button>
+                      }
+                    </div>
+
+                    <button
+                      type="button"
+                      class="btn-new-cust-quick"
+                      (click)="openNewCustomerForm()"
+                      title="Add New Customer to Directory"
+                      style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; border-radius: 4px; padding: 4px 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 3px;">
+                      ➕ New Cust
+                    </button>
+
+                    @if (!hasScheduleH()) {
+                      <button
+                        type="button"
+                        class="btn-toggle-doc"
+                        [class.active]="showDoctorFields()"
+                        (click)="showDoctorFields.set(!showDoctorFields())">
+                        🩺 {{ showDoctorFields() ? 'Hide Doctor' : '+ Doctor (Rx)' }}
+                      </button>
+                    }
+
+                    <!-- Alert if counter phone already registered to someone else -->
+                    @if (duplicateCounterCustomer(); as dup) {
+                      <div class="duplicate-counter-alert animate-fade-in" style="position: absolute; top: 100%; left: 0; right: 0; background: #fff1f2; border: 1.5px solid #fca5a5; border-radius: 6px; padding: 8px 12px; margin-top: 4px; z-index: 1002; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(190, 18, 60, 0.15);">
+                        <div style="font-size: 0.76rem; color: #be123c;">
+                          <strong>⚠️ Mobile is registered to "{{ dup.name }}".</strong> Duplicate phone is not allowed.
+                        </div>
+                        <button type="button" (click)="selectCustomer(dup)" style="background: #be123c; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
+                          👤 Attach {{ dup.name }}
+                        </button>
+                      </div>
+                    }
+
+                    <!-- Autocomplete Dropdown if search active -->
+                    @if (showCustomerDropdown() && customerSearchQuery().trim().length >= 2) {
+                      <div class="cust-dropdown-menu-compact animate-fade-in" style="position: absolute; top: 100%; left: 0; right: 0; background: #ffffff; border: 1px solid var(--slate-300); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); z-index: 1000; margin-top: 4px; max-height: 280px; overflow-y: auto;">
+                        @if (customerSearchResults().length > 0) {
+                          <div class="dropdown-header-tag" style="padding: 6px 10px; font-size: 0.68rem; font-weight: 800; color: var(--slate-500); background: var(--slate-100); letter-spacing: 0.5px;">MATCHING CUSTOMERS</div>
+                          <div class="cust-results-list">
+                            @for (c of customerSearchResults(); track (c.phone || c.name)) {
+                              <div class="cust-result-card" (click)="selectCustomer(c)">
+                                <div class="cust-info-block">
+                                  <strong class="cust-name">{{ c.name }}</strong>
+                                  <span class="cust-phone tabular">📱 {{ c.phone }}</span>
+                                  @if (c.pastBillsCount) {
+                                    <span class="badge-past-bills">{{ c.pastBillsCount }} Bills</span>
+                                  }
+                                </div>
+                                <button type="button" class="btn-attach-cust">➕ Select</button>
+                              </div>
+                            }
+                          </div>
+                          <!-- Option to add new if not in list -->
+                          <div style="padding: 6px 10px; border-top: 1px solid var(--slate-200); background: #f8fafc;">
+                            <button
+                              type="button"
+                              (click)="openNewCustomerForm()"
+                              style="width: 100%; background: #ffffff; color: var(--primary-700); border: 1px dashed var(--primary-600); padding: 6px 10px; border-radius: 4px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                              <span>➕ Register New Customer "{{ customerSearchQuery() }}"</span>
+                            </button>
+                          </div>
+                        } @else {
+                          <!-- No customer found state with prominent Register Button -->
+                          <div style="padding: 12px; text-align: center; color: var(--slate-600); font-size: 0.8rem;">
+                            <div style="font-weight: 600; margin-bottom: 8px;">🔍 No customer found for "<strong>{{ customerSearchQuery() }}</strong>"</div>
+                            <button
+                              type="button"
+                              (click)="openNewCustomerForm()"
+                              style="width: 100%; background: var(--primary-700); color: #ffffff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);">
+                              <span>➕ Register & Add New Customer to Directory</span>
+                            </button>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  <!-- Inline New Customer Registration Drawer -->
+                  @if (showNewCustomerForm()) {
+                    <div class="new-cust-card animate-fade-in" style="background: #ffffff; border: 1.5px solid var(--primary-600); border-radius: 8px; padding: 12px; margin-top: 0.5rem; margin-bottom: 0.5rem; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                          <span style="font-size: 1.05rem;">👤➕</span>
+                          <strong style="font-size: 0.88rem; color: var(--slate-900);">Register New Customer to Store</strong>
+                        </div>
+                        <button type="button" (click)="cancelNewCustomerForm()" style="background: none; border: none; font-size: 1rem; cursor: pointer; color: var(--slate-500); padding: 2px;">✕</button>
+                      </div>
+
+                      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                        <div>
+                          <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--slate-600); margin-bottom: 2px;">Full Name <span class="text-danger">*</span></label>
+                          <input
+                            type="text"
+                            [ngModel]="newCustomerName()"
+                            (ngModelChange)="newCustomerName.set($event)"
+                            placeholder="e.g. Ramesh Sharma"
+                            style="width: 100%; padding: 6px 8px; border: 1px solid var(--slate-300); border-radius: 4px; font-size: 0.82rem; box-sizing: border-box;"
+                            />
+                          </div>
+                          <div>
+                            <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--slate-600); margin-bottom: 2px;">Mobile Number <span class="text-danger">*</span></label>
+                            <input
+                              type="tel"
+                              [ngModel]="newCustomerPhone()"
+                              (ngModelChange)="newCustomerPhone.set($event)"
+                              placeholder="10-digit mobile"
+                              style="width: 100%; padding: 6px 8px; border: 1px solid var(--slate-300); border-radius: 4px; font-size: 0.82rem; box-sizing: border-box; font-family: monospace;"
+                              />
+                            </div>
+                          </div>
+
+                          <!-- Duplicate Phone Alert: Show existing customer name and block duplicate -->
+                          @if (duplicateNewCustomer(); as dup) {
+                            <div class="duplicate-phone-alert animate-fade-in" style="background: #fff1f2; border: 1.5px solid #fca5a5; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                              <div style="font-size: 0.78rem; color: #be123c; line-height: 1.4;">
+                                <strong>⚠️ Mobile already registered to "{{ dup.name }}".</strong><br/>
+                                <span>Duplicate phone numbers are not permitted. Use existing customer record instead.</span>
+                              </div>
+                              <button type="button" (click)="selectCustomer(dup)" style="background: #be123c; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 0.76rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: flex; align-items: center; gap: 4px;">
+                                👤 Use Existing: {{ dup.name }}
+                              </button>
+                            </div>
+                          }
+
+                          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                            <div>
+                              <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--slate-600); margin-bottom: 2px;">Address (Optional)</label>
+                              <input
+                                type="text"
+                                [ngModel]="newCustomerAddress()"
+                                (ngModelChange)="newCustomerAddress.set($event)"
+                                placeholder="Flat / Street / Area"
+                                style="width: 100%; padding: 6px 8px; border: 1px solid var(--slate-300); border-radius: 4px; font-size: 0.82rem; box-sizing: border-box;"
+                                />
+                              </div>
+                              <div>
+                                <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--slate-600); margin-bottom: 2px;">Email (Optional)</label>
+                                <input
+                                  type="email"
+                                  [ngModel]="newCustomerEmail()"
+                                  (ngModelChange)="newCustomerEmail.set($event)"
+                                  placeholder="email@example.com"
+                                  style="width: 100%; padding: 6px 8px; border: 1px solid var(--slate-300); border-radius: 4px; font-size: 0.82rem; box-sizing: border-box;"
+                                  />
+                                </div>
+                              </div>
+
+                              <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                                <button type="button" class="btn btn-secondary btn-sm" (click)="cancelNewCustomerForm()" style="padding: 5px 12px; font-size: 0.75rem;">Cancel</button>
+                                <button
+                                  type="button"
+                                  class="btn btn-primary btn-sm"
+                                  [disabled]="!canRegisterNewCustomer()"
+                                  (click)="registerNewCustomer()"
+                                  style="padding: 5px 16px; font-size: 0.75rem; font-weight: 700; background: var(--primary-700); color: white; border: none; border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                  @if (isRegistering()) { ⏳ Saving... } @else { ✓ Register & Attach to Bill }
+                                  </button>
+                                </div>
+                              </div>
+                            }
+                          }
+
+                          <!-- Collapsible Past Records Drawer -->
+                          @if (selectedCustomer() && showPastHistory()) {
+                            <div class="past-records-drawer animate-fade-in">
+                              <div class="drawer-header">
+                                <div class="drawer-title">
+                                  <span class="icon">📜</span>
+                                  <span>Past Purchases for <strong>{{ selectedCustomer()?.name }}</strong></span>
+                                </div>
+                                <span class="drawer-count tabular">{{ customerPastInvoices().length }} Previous Invoices</span>
+                              </div>
+
+                              @if (isLoadingPastInvoices()) {
+                                <div class="no-past-records"><p>Loading records...</p></div>
+                              } @else if (customerPastInvoices().length === 0) {
+                                <div class="no-past-records"><p>No previous billing records found.</p></div>
+                              } @else {
+                                <div class="past-invoices-list">
+                                  @for (inv of customerPastInvoices(); track (inv.id || inv.invoiceNumber)) {
+                                    <div class="past-invoice-card">
+                                      <div class="inv-card-header">
+                                        <div class="inv-meta-left">
+                                          <span class="inv-num font-bold">#{{ inv.invoiceNumber }}</span>
+                                          <span class="inv-date">📅 {{ inv.timestamp | date:'mediumDate' }}</span>
+                                          @if (inv.doctorName) {
+                                            <span class="inv-doc">🩺 Dr. {{ inv.doctorName }}</span>
+                                          }
+                                        </div>
+                                        <div class="inv-meta-right">
+                                          <span class="inv-amount tabular font-bold">₹{{ inv.grandTotal | number:'1.2-2' }}</span>
+                                          <button type="button" class="btn-repeat-bill" (click)="repeatEntireInvoice(inv)">🔄 Re-add All</button>
+                                        </div>
+                                      </div>
+                                      <div class="inv-medicines-grid">
+                                        @for (item of inv.items; track (item.id || item.medicineName)) {
+                                          <div class="past-med-chip">
+                                            <span class="brand-name">{{ item.medicineName || item.medicine?.brandName }}</span>
+                                            <span class="qty-rate tabular">Qty: {{ item.quantity }} • ₹{{ item.total | number:'1.2-2' }}</span>
+                                            <button type="button" class="btn-add-past-med" (click)="addPastMedicineToCart(item)">+ Add</button>
+                                          </div>
+                                        }
+                                      </div>
+                                    </div>
+                                  }
+                                </div>
+                              }
+                            </div>
+                          }
+
+                          <!-- Doctor & Regulatory Fields (Shown automatically on Schedule H or when toggled) -->
+                          @if (hasScheduleH() || showDoctorFields()) {
+                            <div class="doc-regulatory-bar animate-fade-in" [class.schedule-h-active]="hasScheduleH()">
+                              @if (hasScheduleH()) {
+                                <div class="reg-tag">
+                                  <span class="badge badge-schedule-h">⚠️ Schedule H/H1 Regulatory Mandate</span>
+                                  <span class="reg-subtext">RMP Doctor details required by law</span>
+                                </div>
+                              }
+                              <div class="doc-inputs-row">
+                                <div class="doc-field">
+                                  <label>Doctor Name @if (hasScheduleH()) {
+                                    <span class="text-danger">*</span>
+                                  }</label>
+                                  <input
+                                    id="pos-doctor-name-input"
+                                    type="text"
+                                    [ngModel]="doctorName()"
+                                    (ngModelChange)="doctorName.set($event)"
+                                    placeholder="Dr. Prescribing Physician"
+                                    class="form-control"
+                                    [class.border-danger]="hasScheduleH() && !doctorName().trim()"
+                                    />
+                                  </div>
+                                  <div class="doc-field">
+                                    <label>Doctor MCI / State Reg # @if (hasScheduleH()) {
+                                      <span class="text-danger">*</span>
+                                    }</label>
+                                    <input
+                                      id="pos-doctor-reg-input"
+                                      type="text"
+                                      [ngModel]="doctorRegNo()"
+                                      (ngModelChange)="doctorRegNo.set($event)"
+                                      placeholder="MCI-12345 / State Reg"
+                                      class="form-control tabular"
+                                      [class.border-danger]="hasScheduleH() && !doctorRegNo().trim()"
+                                      />
+                                    </div>
+                                    @if (!hasScheduleH()) {
+                                      <button type="button" class="btn-hide-doc" (click)="showDoctorFields.set(false)" title="Hide Doctor Details">✕</button>
+                                    }
+                                  </div>
+                                </div>
+                              }
+                            </div>
+
+                            <!-- Checkout Footer -->
+                            <div class="checkout-footer">
+                              <!-- Payment Mode Selector -->
+                              <div class="payment-selector">
+                                <span class="payment-label">Payment Mode:</span>
+                                <div class="payment-buttons">
+                                  <button
+                                    type="button"
+                                    class="pay-btn"
+                                    [class.active]="selectedPaymentMode() === 'CASH'"
+                                    (click)="setPaymentMode('CASH')">
+                                    💵 Cash (F9)
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    class="pay-btn"
+                                    [class.active]="selectedPaymentMode() === 'UPI'"
+                                    (click)="setPaymentMode('UPI')">
+                                    📱 UPI QR
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    class="pay-btn"
+                                    [class.active]="selectedPaymentMode() === 'CARD'"
+                                    (click)="setPaymentMode('CARD')">
+                                    💳 Card
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    class="pay-btn pay-khata"
+                                    [class.active]="selectedPaymentMode() === 'KHATA'"
+                                    (click)="setPaymentMode('KHATA')">
+                                    📖 Khata
+                                  </button>
+                                </div>
+                              </div>
+
+                              <!-- Financial Totals & Complete Button -->
+                              <div class="bill-totals-box">
+                                <div class="totals-breakdown">
+                                  <div class="tot-line">
+                                    <span>Subtotal:</span>
+                                    <span class="tabular">₹{{ subtotal() | number:'1.2-2' }}</span>
+                                  </div>
+
+                                  @if (totalDiscount() > 0) {
+                                    <div class="tot-line text-success">
+                                      <span>Disc:</span>
+                                      <span class="tabular">- ₹{{ totalDiscount() | number:'1.2-2' }}</span>
+                                    </div>
+                                  }
+
+                                  <div class="tot-line">
+                                    <span>GST:</span>
+                                    <span class="tabular">₹{{ totalTax() | number:'1.2-2' }}</span>
+                                  </div>
+
+                                  <div class="grand-total-row">
+                                    <span>Total:</span>
+                                    <span class="grand-total-amount tabular">₹{{ grandTotal() | number:'1.2-2' }}</span>
+                                  </div>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  class="btn btn-primary btn-checkout"
+                                  [disabled]="cart().length === 0 || isBillingBlockedByCompliance()"
+                                  [class.btn-blocked]="isBillingBlockedByCompliance()"
+                                  (click)="completeSale()">
+                                  @if (isBillingBlockedByCompliance()) {
+                                    <span>⛔ Fill Doctor Details</span>
+                                  } @else {
+                                    <span>✓ Complete & Print Bill</span>
+                                    <span class="shortcut-tag">F9</span>
+                                  }
+                                </button>
+                              </div>
+                            </div>
+
+                          </div>
+
+                          <!-- Right Sidebar: Instant Drug Search & In-Stock Catalog -->
+                          <div class="search-section medi-card">
+                            <div class="search-header">
+                              <div class="search-field-wrap">
+                                <span class="search-icon">🔍</span>
+                                <input
+                                  id="pos-search-input"
+                                  type="text"
+                                  [ngModel]="searchQuery()"
+                                  (ngModelChange)="onMedicineSearchInput($event)"
+                                  (keydown.enter)="handleSearchEnter()"
+                                  placeholder="Search medicine, salt, barcode (F2)..."
+                                  class="pos-search-field"
+                                  autofocus
+                                  />
+                                  @if (isSearchingMedicines()) {
+                                    <span class="med-searching-badge">⚡ Searching...</span>
+                                  }
+                                  @if (searchQuery()) {
+                                    <button type="button" class="btn-clear" (click)="searchQuery.set(''); onMedicineSearchInput('')">✕</button>
+                                  }
+                                </div>
+
+                                <!-- Live Barcode / QR Camera Scanner Launch Button -->
+                                <button
+                                  type="button"
+                                  class="btn-scanner-launch"
+                                  (click)="showScannerModal.set(true)"
+                                  title="Open Live Camera Barcode & QR Scanner (Press F4)">
+                                  <span class="scanner-icon">📷</span>
+                                  <span class="scanner-label">Scan Barcode</span>
+                                  <span class="shortcut-pill">F4</span>
+                                </button>
+                              </div>
+
+                              <!-- Scanner Feedback Toast -->
+                              @if (scanToastMessage()) {
+                                <div class="scan-toast-banner">
+                                  <span class="toast-icon">⚡</span>
+                                  <span class="toast-text">{{ scanToastMessage() }}</span>
+                                </div>
+                              }
+
+                              <!-- Search Results / Catalog Items -->
+                              <div class="medicine-results-list">
+                                @if (searchQuery()) {
+                                  <div class="results-meta">
+                                    {{ searchResults().length }} results for "{{ searchQuery() }}"
+                                  </div>
+
+                                  @for (med of searchResults(); track med.id) {
+                                    <div class="med-item-card" (click)="onSelectMedicine(med)">
+                                      <div class="med-card-top">
+                                        <span class="brand-title">{{ med.brandName }}</span>
+                                        <span class="pack-badge tabular">{{ med.packaging }}</span>
+                                      </div>
+
+                                      <div class="generic-salt">{{ med.genericName }}</div>
+
+                                      <div class="med-card-bottom">
+                                        <div class="stock-rack">
+                                          <span class="stock-val tabular" [class.text-danger]="med.totalStockPacks <= med.reorderLevel">
+                                            Stock: {{ med.totalStockPacks }}
+                                          </span>
+                                          <span class="rack tabular">📍 {{ med.rackLocation }}</span>
+                                        </div>
+
+                                        <div class="price-action">
+                                          <div class="price tabular">
+                                            <span class="sale">₹{{ med.batches[0].salePrice | number:'1.2-2' }}</span>
+                                            <span class="mrp">₹{{ med.batches[0].mrp | number:'1.2-2' }}</span>
+                                          </div>
+                                          <button type="button" class="btn-add">+ Add</button>
+                                        </div>
+                                      </div>
+
+                                      @if (med.batches.length > 1) {
+                                        <div class="batches-tag tabular">
+                                          {{ med.batches.length }} batches available
+                                        </div>
+                                      }
+                                    </div>
+                                    } @empty {
+                                    <div class="no-results med-not-in-db">
+                                      <span class="icon">💊</span>
+                                      <h4 class="not-found-title">"{{ searchQuery() }}" not in store inventory</h4>
+                                      <button
+                                        type="button"
+                                        class="btn-add-missing-med"
+                                        (click)="openAddMedicineModal(searchQuery())">
+                                        ➕ Add to Master
+                                      </button>
+                                    </div>
+                                  }
+                                } @else {
+                                  <!-- Fast Add / Popular Counter Medicines -->
+                                  <div class="popular-header">
+                                    <span>⚡ Quick Counter Picks</span>
+                                  </div>
+
+                                  @for (med of medicines().slice(0, 7); track med.id) {
+                                    <div class="med-item-card" (click)="onSelectMedicine(med)">
+                                      <div class="med-card-top">
+                                        <span class="brand-title">{{ med.brandName }}</span>
+                                        <span class="pack-badge tabular">{{ med.packaging }}</span>
+                                      </div>
+
+                                      <div class="generic-salt">{{ med.genericName }}</div>
+
+                                      <div class="med-card-bottom">
+                                        <div class="stock-rack">
+                                          <span class="stock-val tabular" [class.text-danger]="med.totalStockPacks <= med.reorderLevel">
+                                            Stock: {{ med.totalStockPacks }}
+                                          </span>
+                                          <span class="rack tabular">📍 {{ med.rackLocation }}</span>
+                                        </div>
+
+                                        <div class="price-action">
+                                          <div class="price tabular">
+                                            <span class="sale">₹{{ med.batches[0].salePrice | number:'1.2-2' }}</span>
+                                          </div>
+                                          <button type="button" class="btn-add">+ Add</button>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  }
+                                }
+                              </div>
+                            </div>
+
+                          </div>
+
+                          <!-- UPI QR Code Modal Popup -->
+                          @if (showUpiQrModal()) {
+                            <div class="modal-overlay" (click)="showUpiQrModal.set(false)">
+                              <div class="modal-content upi-modal" (click)="$event.stopPropagation()">
+                                <div class="upi-header">
+                                  <div class="upi-title">
+                                    <span class="icon">📱</span>
+                                    <span>Instant UPI Payment</span>
+                                  </div>
+                                  <button type="button" class="btn-close" (click)="showUpiQrModal.set(false)">✕</button>
+                                </div>
+
+                                <div class="upi-body">
+                                  <div class="amount-tag">
+                                    <span>Amount Payable:</span>
+                                    <span class="amount tabular">₹{{ grandTotal() | number:'1.2-2' }}</span>
+                                  </div>
+
+                                  <!-- Dynamic Simulated QR Code Visual -->
+                                  <div class="qr-code-frame">
+                                    <svg width="180" height="180" viewBox="0 0 100 100" fill="currentColor">
+                                      <rect width="100" height="100" fill="#ffffff"/>
+                                      <!-- Outer Markers -->
+                                      <rect x="5" y="5" width="25" height="25" fill="#0f172a" rx="2"/>
+                                      <rect x="9" y="9" width="17" height="17" fill="#ffffff" rx="1"/>
+                                      <rect x="13" y="13" width="9" height="9" fill="#0f172a"/>
+
+                                      <rect x="70" y="5" width="25" height="25" fill="#0f172a" rx="2"/>
+                                      <rect x="74" y="9" width="17" height="17" fill="#ffffff" rx="1"/>
+                                      <rect x="78" y="13" width="9" height="9" fill="#0f172a"/>
+
+                                      <rect x="5" y="70" width="25" height="25" fill="#0f172a" rx="2"/>
+                                      <rect x="9" y="74" width="17" height="17" fill="#ffffff" rx="1"/>
+                                      <rect x="13" y="78" width="9" height="9" fill="#0f172a"/>
+
+                                      <!-- Pattern Dots -->
+                                      <rect x="35" y="10" width="6" height="6" fill="#0f766e"/>
+                                      <rect x="45" y="10" width="8" height="6" fill="#0f172a"/>
+                                      <rect x="58" y="10" width="6" height="6" fill="#0f766e"/>
+
+                                      <rect x="35" y="22" width="12" height="6" fill="#0f172a"/>
+                                      <rect x="52" y="22" width="10" height="6" fill="#0f766e"/>
+
+                                      <rect x="10" y="35" width="6" height="10" fill="#0f172a"/>
+                                      <rect x="22" y="35" width="8" height="6" fill="#0f766e"/>
+                                      <rect x="35" y="35" width="14" height="14" fill="#0f172a"/>
+                                      <rect x="55" y="35" width="8" height="8" fill="#0f766e"/>
+                                      <rect x="70" y="35" width="18" height="8" fill="#0f172a"/>
+
+                                      <rect x="10" y="50" width="14" height="6" fill="#0f766e"/>
+                                      <rect x="30" y="52" width="8" height="10" fill="#0f172a"/>
+                                      <rect x="44" y="52" width="18" height="6" fill="#0f766e"/>
+                                      <rect x="72" y="48" width="16" height="12" fill="#0f172a"/>
+
+                                      <rect x="35" y="72" width="8" height="16" fill="#0f172a"/>
+                                      <rect x="48" y="72" width="12" height="8" fill="#0f766e"/>
+                                      <rect x="65" y="72" width="8" height="16" fill="#0f172a"/>
+                                      <rect x="78" y="72" width="12" height="8" fill="#0f172a"/>
+                                    </svg>
+                                    <span class="qr-vpa tabular">UPI ID: medicare&#64;icici</span>
+                                  </div>
+
+                                  <p class="qr-instruction">Scan with any UPI App: GPay, PhonePe, Paytm, BHIM</p>
+
+                                  <button type="button" class="btn btn-primary btn-lg" style="width: 100%;" (click)="completeSale('UPI')">
+                                    ✓ Payment Received, Complete & Print Bill
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          }
+
+                          <!-- Invoice Modal Popup on Complete Sale -->
+                          @if (showInvoiceModal() && completedInvoice()) {
+                            <app-invoice-modal
+                              [invoice]="completedInvoice()!"
+                              (closed)="showInvoiceModal.set(false)">
+                            </app-invoice-modal>
+                          }
+
+                          <!-- Live Barcode / QR Scanner Modal -->
+                          @if (showScannerModal()) {
+                            <app-barcode-scanner-modal
+                              (closed)="showScannerModal.set(false)"
+                              (scanned)="onBarcodeScanned($event)">
+                            </app-barcode-scanner-modal>
+                          }
+
+                          <!-- Add Medicine Modal Popup when Medicine Not in DB -->
+                          @if (showAddMedicineModal()) {
+                            <app-add-medicine-modal
+                              [initialBrandName]="prefillMedicineName()"
+                              (closed)="showAddMedicineModal.set(false)"
+                              (medicineAdded)="onMedicineAdded($event)">
+                            </app-add-medicine-modal>
+                          }
+
+                          <!-- Khata Partial/Full Settlement Modal -->
+                          @if (showKhataSettlementModal() && khataSettlementCustomer(); as kc) {
+                            <div class="modal-overlay" (click)="showKhataSettlementModal.set(false)">
+                              <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 440px; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
+                                  <h3 style="margin: 0; font-size: 1.1rem; color: #1e293b; display: flex; align-items: center; gap: 6px;">
+                                    💰 Settle Khata Debt
+                                  </h3>
+                                  <button type="button" class="btn-close" (click)="showKhataSettlementModal.set(false)" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
+                                </div>
+
+                                <div style="background: #f8fafc; padding: 10px; border-radius: 6px; margin-bottom: 1rem;">
+                                  <div style="font-weight: 600; font-size: 0.95rem;">{{ kc.name }}</div>
+                                  <div style="font-size: 0.82rem; color: #64748b;">Phone: {{ kc.phone || 'N/A' }}</div>
+                                  <div style="margin-top: 6px; font-size: 0.9rem; color: #be123c;">
+                                    Current Outstanding: <strong>₹{{ kc.khataBalance | number:'1.2-2' }}</strong>
+                                  </div>
+                                </div>
+
+                                @if (khataSuccessMsg()) {
+                                  <div style="padding: 10px; background: #dcfce7; color: #15803d; border-radius: 6px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem;">
+                                    {{ khataSuccessMsg() }}
+                                  </div>
+                                }
+
+                                <div style="margin-bottom: 1rem;">
+                                  <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 4px;">Settlement Amount (₹)</label>
+                                  <input
+                                    type="number"
+                                    [ngModel]="khataPaymentAmount()"
+                                    (ngModelChange)="khataPaymentAmount.set($event)"
+                                    min="1"
+                                    [max]="kc.khataBalance || 999999"
+                                    class="fast-input"
+                                    style="width: 100%; font-size: 1.1rem; font-weight: 700; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px;"
+                                    />
+                                  </div>
+
+                                  <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 4px;">Payment Received Via</label>
+                                    <div style="display: flex; gap: 8px;">
+                                      <button
+                                        type="button"
+                                        class="btn btn-sm"
+                                        [style.background]="khataPaymentMode() === 'CASH' ? '#0f766e' : '#f1f5f9'"
+                                        [style.color]="khataPaymentMode() === 'CASH' ? 'white' : '#334155'"
+                                        (click)="khataPaymentMode.set('CASH')"
+                                        style="flex: 1; padding: 6px; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;">
+                                        💵 Cash
+                                      </button>
+                                      <button
+                                        type="button"
+                                        class="btn btn-sm"
+                                        [style.background]="khataPaymentMode() === 'UPI' ? '#0f766e' : '#f1f5f9'"
+                                        [style.color]="khataPaymentMode() === 'UPI' ? 'white' : '#334155'"
+                                        (click)="khataPaymentMode.set('UPI')"
+                                        style="flex: 1; padding: 6px; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;">
+                                        📱 UPI / QR
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  <div style="margin-bottom: 1.25rem;">
+                                    <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 4px;">Receipt Notes (Optional)</label>
+                                    <input
+                                      type="text"
+                                      [ngModel]="khataNotes()"
+                                      (ngModelChange)="khataNotes.set($event)"
+                                      placeholder="e.g. Paid in full by brother"
+                                      style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem;"
+                                      />
+                                    </div>
+
+                                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                                      <button type="button" class="btn btn-secondary btn-sm" (click)="showKhataSettlementModal.set(false)">Cancel</button>
+                                      <button
+                                        type="button"
+                                        class="btn btn-primary btn-sm"
+                                        [disabled]="isSettlingKhata() || khataPaymentAmount() <= 0"
+                                        (click)="submitKhataSettlement()">
+                                        @if (isSettlingKhata()) { ⏳ Processing... } @else { ✓ Record Payment & Update Khata }
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                }
+
+                                <!-- Salt / Generic Alternative Substitute Modal -->
+                                @if (showSaltSubstituteModal() && saltSubstituteTargetItem(); as tgt) {
+                                  <div class="modal-overlay" (click)="showSaltSubstituteModal.set(false)">
+                                    <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 600px; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+                                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
+                                        <div>
+                                          <h3 style="margin: 0; font-size: 1.1rem; color: #1e293b; display: flex; align-items: center; gap: 6px;">
+                                            🔄 Salt / Generic Bioequivalent Substitutes
+                                          </h3>
+                                          <p style="margin: 2px 0 0; font-size: 0.8rem; color: #64748b;">
+                                            Active Composition: <strong>{{ tgt.medicine.genericName || 'Same Salt' }}</strong>
+                                          </p>
+                                        </div>
+                                        <button type="button" class="btn-close" (click)="showSaltSubstituteModal.set(false)" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
+                                      </div>
+
+                                      <div style="background: #f1f5f9; padding: 10px; border-radius: 6px; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                                        <div>
+                                          <div style="font-weight: 700; color: #0f172a;">Current: {{ tgt.medicine.brandName }}</div>
+                                          <div style="font-size: 0.75rem; color: #64748b;">{{ tgt.medicine.manufacturer }} • Batch: {{ tgt.selectedBatch.batchNumber }}</div>
+                                        </div>
+                                        <div style="text-align: right;">
+                                          <div style="font-weight: 800; font-size: 1.1rem; color: #0f766e;">₹{{ tgt.unitPrice | number:'1.2-2' }}</div>
+                                          <div style="font-size: 0.72rem; color: #64748b;">per {{ tgt.saleType === 'FULL_PACK' ? 'pack' : 'loose unit' }}</div>
+                                        </div>
+                                      </div>
+
+                                      <h4 style="font-size: 0.85rem; font-weight: 700; color: #475569; margin: 0 0 0.5rem;">In-Stock Bioequivalent Alternatives:</h4>
+
+                                      @if (saltAlternatives().length > 0) {
+                                        <div style="max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;">
+                                          @for (alt of saltAlternatives(); track alt.medicine.id) {
+                                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff;">
+                                              <div>
+                                                <div style="font-weight: 700; color: #1e293b;">{{ alt.medicine.brandName }}</div>
+                                                <div style="font-size: 0.75rem; color: #64748b;">
+                                                  {{ alt.medicine.manufacturer }} • Batch: {{ alt.batch.batchNumber }} (Exp: {{ alt.batch.expiryDate }})
+                                                </div>
+                                                <div style="font-size: 0.72rem; color: #0f766e; font-weight: 600; margin-top: 2px;">
+                                                  Stock: {{ alt.batch.stockPacks }} packs available
+                                                </div>
+                                              </div>
+
+                                              <div style="display: flex; align-items: center; gap: 12px;">
+                                                <div style="text-align: right;">
+                                                  <div style="font-weight: 800; font-size: 1.05rem; color: #15803d;">
+                                                    ₹{{ (tgt.saleType === 'FULL_PACK' ? alt.packPrice : alt.loosePrice) | number:'1.2-2' }}
+                                                  </div>
+                                                  @if (alt.savings > 0) {
+                                                    <div style="font-size: 0.72rem; color: #16a34a; font-weight: 700;">
+                                                      Save ₹{{ alt.savings | number:'1.2-2' }}!
+                                                    </div>
+                                                  }
+                                                </div>
+                                                <button
+                                                  type="button"
+                                                  class="btn btn-sm btn-primary"
+                                                  (click)="replaceItemWithSubstitute(alt)"
+                                                  style="font-size: 0.78rem; padding: 6px 12px; border-radius: 6px; background: #0f766e; color: white; border: none; font-weight: 600; cursor: pointer;">
+                                                  Replace
+                                                </button>
+                                              </div>
+                                            </div>
+                                          }
+                                        </div>
+                                      } @else {
+                                        <div style="padding: 1.5rem; text-align: center; color: #64748b; background: #f8fafc; border-radius: 8px;">
+                                          <p style="margin: 0; font-size: 0.9rem;">No other in-stock medicines found matching active ingredient '{{ tgt.medicine.genericName }}'.</p>
+                                        </div>
+                                      }
+                                    </div>
+                                  </div>
+                                }
+
+                                <!-- Sales Returns & Refunds Modal -->
+                                @if (showSalesReturnModal()) {
+                                  <div class="modal-overlay" (click)="showSalesReturnModal.set(false)">
+                                    <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 680px; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);">
+                                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
+                                        <h3 style="margin: 0; font-size: 1.15rem; color: #1e293b; display: flex; align-items: center; gap: 6px;">
+                                          🔄 Sales Return & Credit Note
+                                        </h3>
+                                        <button type="button" class="btn-close" (click)="showSalesReturnModal.set(false)" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✕</button>
+                                      </div>
+
+                                      <!-- Bill Search Input -->
+                                      <div style="display: flex; gap: 8px; margin-bottom: 1rem;">
+                                        <input
+                                          type="text"
+                                          [ngModel]="returnInvoiceNumber()"
+                                          (ngModelChange)="returnInvoiceNumber.set($event)"
+                                          (keyup.enter)="lookupReturnInvoice()"
+                                          placeholder="Enter Invoice Number (e.g. INV-202409...)"
+                                          style="flex: 1; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem;"
+                                          />
+                                          <button
+                                            type="button"
+                                            class="btn btn-primary btn-sm"
+                                            [disabled]="isLookingUpReturnInvoice() || !returnInvoiceNumber().trim()"
+                                            (click)="lookupReturnInvoice()"
+                                            style="padding: 8px 16px; font-weight: 600;">
+                                            @if (isLookingUpReturnInvoice()) { ⏳ Fetching... } @else { 🔍 Fetch Bill }
+                                            </button>
+                                          </div>
+
+                                          @if (returnSuccessMessage()) {
+                                            <div style="padding: 12px; background: #dcfce7; color: #15803d; border-radius: 6px; font-size: 0.88rem; font-weight: 600; margin-bottom: 1rem;">
+                                              ✓ {{ returnSuccessMessage() }}
+                                            </div>
+                                          }
+
+                                          @if (returnInvoice(); as inv) {
+                                            <div style="background: #f8fafc; padding: 10px 14px; border-radius: 8px; margin-bottom: 1rem; display: flex; justify-content: space-between; font-size: 0.85rem;">
+                                              <div>
+                                                <div><strong>Invoice:</strong> {{ inv.invoiceNumber }} ({{ inv.timestamp | date:'short' }})</div>
+                                                <div><strong>Customer:</strong> {{ inv.customer?.name || 'Walk-in' }} • {{ inv.customer?.phone || 'No phone' }}</div>
+                                              </div>
+                                              <div style="text-align: right;">
+                                                <div><strong>Original Total:</strong> ₹{{ inv.grandTotal | number:'1.2-2' }}</div>
+                                                <div><strong>Mode:</strong> {{ inv.paymentMode }}</div>
+                                              </div>
+                                            </div>
+
+                                            <h4 style="font-size: 0.85rem; font-weight: 700; color: #475569; margin: 0 0 0.5rem;">Select Items & Quantities to Return:</h4>
+
+                                            <div style="max-height: 220px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 1rem;">
+                                              <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+                                                <thead style="background: #f1f5f9; position: sticky; top: 0;">
+                                                  <tr>
+                                                    <th style="padding: 6px 10px; width: 5%;"></th>
+                                                    <th style="padding: 6px 10px; text-align: left;">Medicine / Batch</th>
+                                                    <th style="padding: 6px 10px; text-align: center;">Sold</th>
+                                                    <th style="padding: 6px 10px; text-align: center;">Return Qty</th>
+                                                    <th style="padding: 6px 10px; text-align: right;">Refund (₹)</th>
+                                                  </tr>
+                                                </thead>
+                                                <tbody>
+                                                  @for (item of inv.items; track item.id) {
+                                                    @if (returnItemsMap()[item.id]; as row) {
+                                                      <tr [style.background]="row.selected ? '#f0fdf4' : 'transparent'" style="border-bottom: 1px solid #f1f5f9;">
+                                                        <td style="padding: 6px 10px; text-align: center;">
+                                                          <input
+                                                            type="checkbox"
+                                                            [checked]="row.selected"
+                                                            [disabled]="row.maxQty <= 0"
+                                                            (change)="toggleReturnItemSelection(item.id)"
+                                                            />
+                                                          </td>
+                                                          <td style="padding: 6px 10px;">
+                                                            <div style="font-weight: 600;">{{ item.medicine.brandName }}</div>
+                                                            <div style="font-size: 0.72rem; color: #64748b;">
+                                                              Batch: {{ item.selectedBatch.batchNumber }} (Exp: {{ item.selectedBatch.expiryDate }})
+                                                            </div>
+                                                          </td>
+                                                          <td style="padding: 6px 10px; text-align: center;">{{ item.quantity }}</td>
+                                                          <td style="padding: 6px 10px; text-align: center;">
+                                                            @if (row.maxQty > 0) {
+                                                              <input
+                                                                type="number"
+                                                                [ngModel]="row.returnQty"
+                                                                (ngModelChange)="updateReturnItemQty(item.id, $event)"
+                                                                [disabled]="!row.selected"
+                                                                min="1"
+                                                                [max]="row.maxQty"
+                                                                style="width: 55px; text-align: center; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px;"
+                                                                />
+                                                              } @else {
+                                                                <span style="font-size: 0.72rem; color: #dc2626;">Already Returned</span>
+                                                              }
+                                                            </td>
+                                                            <td style="padding: 6px 10px; text-align: right; font-weight: 700;">
+                                                              ₹{{ row.totalRefund | number:'1.2-2' }}
+                                                            </td>
+                                                          </tr>
+                                                        }
+                                                      }
+                                                    </tbody>
+                                                  </table>
+                                                </div>
+
+                                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem;">
+                                                  <div>
+                                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 4px;">Return Reason</label>
+                                                    <select
+                                                      [ngModel]="returnReason()"
+                                                      (ngModelChange)="returnReason.set($event)"
+                                                      style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem;">
+                                                      <option value="Customer Return - Not Required">Customer Return - Not Required</option>
+                                                      <option value="Doctor Changed Prescription">Doctor Changed Prescription</option>
+                                                      <option value="Wrong Medicine Dispensed">Wrong Medicine Dispensed</option>
+                                                      <option value="Adverse Reaction / Defective">Adverse Reaction / Defective</option>
+                                                      <option value="Other">Other</option>
+                                                    </select>
+                                                  </div>
+
+                                                  <div>
+                                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 4px;">Refund Method</label>
+                                                    <select
+                                                      [ngModel]="returnRefundMode()"
+                                                      (ngModelChange)="returnRefundMode.set($event)"
+                                                      style="width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem;">
+                                                      <option value="CASH">Cash Refund</option>
+                                                      <option value="UPI">UPI Refund</option>
+                                                      <option value="KHATA_CREDIT">Credit to Customer Khata</option>
+                                                    </select>
+                                                  </div>
+                                                </div>
+
+                                                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 1rem;">
+                                                  <div>
+                                                    <span style="font-size: 0.85rem; color: #64748b;">Total Refund Amount:</span>
+                                                    <span style="font-size: 1.3rem; font-weight: 800; color: #0f766e; margin-left: 6px;">₹{{ returnTotalRefundAmount | number:'1.2-2' }}</span>
+                                                  </div>
+
+                                                  <div style="display: flex; gap: 8px;">
+                                                    <button type="button" class="btn btn-secondary btn-sm" (click)="showSalesReturnModal.set(false)">Cancel</button>
+                                                    <button
+                                                      type="button"
+                                                      class="btn btn-primary btn-sm"
+                                                      [disabled]="isProcessingReturn() || returnTotalRefundAmount <= 0"
+                                                      (click)="submitSalesReturn()">
+                                                      @if (isProcessingReturn()) { ⏳ Processing... } @else { ✓ Process Return & Replenish Stock }
+                                                      </button>
+                                                    </div>
+                                                  </div>
+                                                }
+                                              </div>
+                                            </div>
+                                          }
 
 

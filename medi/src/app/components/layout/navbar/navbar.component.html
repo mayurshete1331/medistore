@@ -1,4 +1,38 @@
-<aside class="medi-sidebar" [class.collapsed]="isCollapsed()">
+<!-- Mobile Top Bar (visible <= 768px) -->
+<header class="mobile-topbar no-print">
+  <button
+    type="button"
+    class="btn-mobile-menu"
+    (click)="toggleMobileMenu()"
+    aria-label="Open Navigation Menu">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </button>
+
+  <div class="mobile-brand">
+    <span class="mobile-logo-dot">✚</span>
+    <span class="mobile-brand-name">Medi<strong>Store</strong></span>
+  </div>
+
+  <div class="mobile-topbar-actions">
+    @if (isOwner() && cartCount() > 0) {
+      <a routerLink="/billing" class="mobile-badge-pill">🛒 {{ cartCount() }}</a>
+    }
+    @if (isOwner() && pendingStoreOrdersCount().length > 0) {
+      <a routerLink="/store-orders" class="mobile-badge-pill orders">📥 {{ pendingStoreOrdersCount().length }}</a>
+    }
+  </div>
+</header>
+
+<!-- Mobile Backdrop -->
+@if (isMobileMenuOpen()) {
+  <div class="mobile-backdrop no-print" (click)="closeMobileMenu()"></div>
+}
+
+<aside class="medi-sidebar no-print" [class.collapsed]="isCollapsed()" [class.mobile-open]="isMobileMenuOpen()">
   <!-- Top Brand & Collapse Control -->
   <div class="sidebar-header">
     <div class="brand-info">
@@ -56,7 +90,7 @@
   }
 
   <!-- Vertical Nav Links -->
-  <nav class="sidebar-nav">
+  <nav class="sidebar-nav" (click)="closeMobileMenu()">
     @if (!isCollapsed()) {
       <div class="nav-section-label">NAVIGATION</div>
     }

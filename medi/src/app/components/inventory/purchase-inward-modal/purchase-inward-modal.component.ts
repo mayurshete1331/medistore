@@ -27,11 +27,10 @@ export interface InwardTableItem {
 }
 
 @Component({
-  selector: 'app-purchase-inward-modal',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './purchase-inward-modal.component.html',
-  styleUrls: ['./purchase-inward-modal.component.scss']
+    selector: 'app-purchase-inward-modal',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './purchase-inward-modal.component.html',
+    styleUrls: ['./purchase-inward-modal.component.scss']
 })
 export class PurchaseInwardModalComponent {
   private apiService = inject(ApiService);

@@ -4,6 +4,7 @@ import com.medi.app.entity.*;
 import com.medi.app.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -29,6 +30,9 @@ public class DataInitializer implements CommandLineRunner {
         private final StoreHistoryLogRepository storeHistoryLogRepository;
         private final PasswordEncoder passwordEncoder;
 
+        @Value("${app.seed-demo-data:true}")
+        private boolean seedDemoData;
+
         @Override
         @Transactional
         public void run(String... args) {
@@ -40,6 +44,11 @@ public class DataInitializer implements CommandLineRunner {
                         }
                 } catch (Exception ex) {
                         log.warn("Could not batch-update null versions: {}", ex.getMessage());
+                }
+
+                if (!seedDemoData) {
+                        log.info("Demo data seeding is disabled (app.seed-demo-data=false).");
+                        return;
                 }
 
                 log.info("Checking database data status. Users in DB: {}, Medicines in DB: {}",

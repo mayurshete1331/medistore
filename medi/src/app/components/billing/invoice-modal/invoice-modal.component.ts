@@ -4,11 +4,10 @@ import { Invoice } from '../../../core/models/bill.model';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
-  selector: 'app-invoice-modal',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './invoice-modal.component.html',
-  styleUrls: ['./invoice-modal.component.scss']
+    selector: 'app-invoice-modal',
+    imports: [CommonModule],
+    templateUrl: './invoice-modal.component.html',
+    styleUrls: ['./invoice-modal.component.scss']
 })
 export class InvoiceModalComponent {
   authService = inject(AuthService);

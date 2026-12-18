@@ -10,11 +10,10 @@ import { AddClientModalComponent } from '../../clients/add-client-modal/add-clie
 import { InvoiceModalComponent } from '../../billing/invoice-modal/invoice-modal.component';
 
 @Component({
-  selector: 'app-store-history',
-  standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe, AddClientModalComponent, InvoiceModalComponent],
-  templateUrl: './store-history.component.html',
-  styleUrls: ['./store-history.component.scss']
+    selector: 'app-store-history',
+    imports: [CommonModule, FormsModule, DatePipe, AddClientModalComponent, InvoiceModalComponent],
+    templateUrl: './store-history.component.html',
+    styleUrls: ['./store-history.component.scss']
 })
 export class StoreHistoryComponent implements OnInit {
   private api = inject(ApiService);

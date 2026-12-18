@@ -56,6 +56,9 @@ public class SecurityConfig {
         configuration.setAllowedOriginPatterns(Arrays.asList(
                 "http://localhost:*",
                 "http://127.0.0.1:*",
+                "https://*.web.app",
+                "https://*.firebaseapp.com",
+                "https://*.run.app",
                 "https://*.vercel.app",
                 "https://*.netlify.app",
                 "https://*.pages.dev",

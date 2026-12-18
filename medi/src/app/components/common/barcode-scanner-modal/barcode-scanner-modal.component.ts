@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output, OnInit, OnDestroy, signal, ViewChild, ElementRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 
 export interface QuickScanDrug {
@@ -9,11 +9,10 @@ export interface QuickScanDrug {
 }
 
 @Component({
-  selector: 'app-barcode-scanner-modal',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './barcode-scanner-modal.component.html',
-  styleUrls: ['./barcode-scanner-modal.component.scss']
+    selector: 'app-barcode-scanner-modal',
+    imports: [FormsModule],
+    templateUrl: './barcode-scanner-modal.component.html',
+    styleUrls: ['./barcode-scanner-modal.component.scss']
 })
 export class BarcodeScannerModalComponent implements OnInit, OnDestroy {
   @Output() closed = new EventEmitter<void>();

@@ -1,5 +1,5 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { InventoryService } from '../../../core/services/inventory.service';
 import { BillingService } from '../../../core/services/billing.service';
@@ -13,11 +13,10 @@ import { AddClientModalComponent } from '../../clients/add-client-modal/add-clie
 import { environment } from '../../../../environments/environment';
 
 @Component({
-  selector: 'app-navbar',
-  standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule, AddClientModalComponent],
-  templateUrl: './navbar.component.html',
-  styleUrls: ['./navbar.component.scss']
+    selector: 'app-navbar',
+    imports: [RouterLink, RouterLinkActive, FormsModule, AddClientModalComponent],
+    templateUrl: './navbar.component.html',
+    styleUrls: ['./navbar.component.scss']
 })
 export class NavbarComponent {
   inventoryService = inject(InventoryService);
@@ -31,6 +30,15 @@ export class NavbarComponent {
   currentEnv = environment.envName || 'DEV';
   showAddClientModal = signal(false);
   isProfileOpen = signal(false);
+  isMobileMenuOpen = signal(false);
+
+  toggleMobileMenu(): void {
+    this.isMobileMenuOpen.update(v => !v);
+  }
+
+  closeMobileMenu(): void {
+    this.isMobileMenuOpen.set(false);
+  }
   isCollapsed = signal<boolean>(typeof window !== 'undefined' && localStorage.getItem('medi_sidebar_collapsed') === 'true');
 
   showProfileModal = signal(false);
@@ -113,6 +121,7 @@ export class NavbarComponent {
 
   logout(): void {
     this.isProfileOpen.set(false);
+    this.isMobileMenuOpen.set(false);
     this.authService.logout();
   }
 
