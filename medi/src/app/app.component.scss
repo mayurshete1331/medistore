@@ -39,5 +39,7 @@
   .medi-main-content {
     width: 100%;
     min-height: calc(100vh - 56px);
+    overflow-x: clip;
+    overflow-y: visible;
   }
 }
