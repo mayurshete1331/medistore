@@ -1296,8 +1296,11 @@
 
     .cart-section {
       order: 2;
+      display: flex;
+      flex-direction: column;
 
       .cart-header {
+        order: 1;
         flex-wrap: wrap;
         gap: 0.5rem;
         padding: 0.65rem 0.75rem;
@@ -1316,6 +1319,20 @@
             display: none;
           }
         }
+      }
+
+      .cart-table-wrapper {
+        order: 2;
+        flex: none !important;
+        height: auto !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+      }
+
+      .customer-section-compact {
+        order: 4;
+        border-top: 1px solid var(--slate-200);
+        border-bottom: none;
       }
 
       .cust-fast-bar {
@@ -1337,6 +1354,7 @@
       }
 
       .checkout-footer {
+        order: 3;
         flex-direction: column !important;
         align-items: stretch !important;
         gap: 0.75rem !important;
@@ -1392,10 +1410,14 @@
       order: 1;
       overflow: visible !important;
       height: auto !important;
+      min-height: 45vh;
 
       .medicine-results-list {
-        overflow: visible !important;
+        flex: none !important;
+        height: auto !important;
         max-height: none !important;
+        min-height: 220px;
+        overflow-y: visible !important;
       }
 
       .shortcut-pill {
