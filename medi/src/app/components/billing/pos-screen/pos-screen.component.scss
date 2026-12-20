@@ -1287,7 +1287,7 @@
     overflow-x: clip;
 
     .cart-section,
-    .catalog-section {
+    .search-section {
       min-width: 0 !important;
       max-width: 100% !important;
       width: 100% !important;
@@ -1406,7 +1406,7 @@
       }
     }
 
-    .catalog-section {
+    .search-section {
       order: 1;
       overflow: visible !important;
       height: auto !important;
