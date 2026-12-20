@@ -56,6 +56,7 @@ public class SecurityConfig {
         configuration.setAllowedOriginPatterns(Arrays.asList(
                 "http://localhost:*",
                 "http://127.0.0.1:*",
+                "https://*.amplify.app",
                 "https://*.amplifyapp.com",
                 "https://*.cloudfront.net",
                 "https://*.web.app",
