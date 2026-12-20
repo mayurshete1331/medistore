@@ -1468,8 +1468,7 @@
               }
 
               .btn-salt-alt {
-                padding: 1px 5px !important;
-                font-size: 0.64rem !important;
+                display: none !important;
               }
             }
           }
@@ -1560,6 +1559,13 @@
             gap: 0.25rem;
             font-size: 0.66rem;
             line-height: 1.2;
+            white-space: nowrap;
+
+            >span,
+            .unit-inline-pill {
+              white-space: nowrap;
+              flex-shrink: 0;
+            }
 
             /* Hide Rack on mobile to keep batch/exp/pack on 1 crisp line */
             >span:nth-child(4),
