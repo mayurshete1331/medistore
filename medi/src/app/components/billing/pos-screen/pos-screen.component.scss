@@ -1295,6 +1295,8 @@
     }
 
     .cart-section {
+      order: 2;
+
       .cart-header {
         flex-wrap: wrap;
         gap: 0.5rem;
@@ -1387,6 +1389,7 @@
     }
 
     .catalog-section {
+      order: 1;
       overflow: visible !important;
       height: auto !important;
 
