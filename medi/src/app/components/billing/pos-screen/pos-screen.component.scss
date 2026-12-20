@@ -118,12 +118,15 @@
       &::-webkit-scrollbar {
         width: 6px;
       }
+
       &::-webkit-scrollbar-track {
         background: transparent;
       }
+
       &::-webkit-scrollbar-thumb {
         background: var(--slate-300);
         border-radius: 3px;
+
         &:hover {
           background: var(--slate-400);
         }
@@ -231,7 +234,10 @@
         cursor: pointer;
         font-weight: bold;
         color: var(--slate-700);
-        &:hover { background: var(--slate-200); }
+
+        &:hover {
+          background: var(--slate-200);
+        }
       }
 
       .qty-input {
@@ -253,6 +259,7 @@
         font-weight: 700;
         color: var(--slate-900);
       }
+
       .mrp-rate {
         font-size: 0.7rem;
         color: var(--slate-400);
@@ -296,7 +303,11 @@
       font-size: 1rem;
       padding: 0.2rem;
       border-radius: 4px;
-      &:hover { color: var(--danger); background: var(--danger-bg); }
+
+      &:hover {
+        color: var(--danger);
+        background: var(--danger-bg);
+      }
     }
 
     .empty-cart-state {
@@ -309,10 +320,28 @@
         align-items: center;
         gap: 0.5rem;
 
-        .empty-cart-icon { font-size: 2.5rem; }
-        h3 { font-size: 1.05rem; font-weight: 700; color: var(--slate-800); }
-        p { font-size: 0.82rem; color: var(--slate-500); max-width: 340px; }
-        .tip { font-size: 0.72rem; color: var(--primary-700); font-weight: 600; margin-top: 0.25rem; }
+        .empty-cart-icon {
+          font-size: 2.5rem;
+        }
+
+        h3 {
+          font-size: 1.05rem;
+          font-weight: 700;
+          color: var(--slate-800);
+        }
+
+        p {
+          font-size: 0.82rem;
+          color: var(--slate-500);
+          max-width: 340px;
+        }
+
+        .tip {
+          font-size: 0.72rem;
+          color: var(--primary-700);
+          font-weight: 600;
+          margin-top: 0.25rem;
+        }
       }
     }
 
@@ -371,7 +400,8 @@
             border-radius: 4px;
             cursor: pointer;
 
-            &:hover, &.active {
+            &:hover,
+            &.active {
               background: var(--primary-50);
               border-color: var(--primary-400);
               color: var(--primary-800);
@@ -427,12 +457,18 @@
 
           &.name-field {
             flex: 1.2;
-            .fast-input { width: 100%; }
+
+            .fast-input {
+              width: 100%;
+            }
           }
 
           &.phone-field {
             flex: 1;
-            .fast-input { width: 100%; }
+
+            .fast-input {
+              width: 100%;
+            }
           }
 
           .btn-pill-save {
@@ -446,7 +482,9 @@
             cursor: pointer;
             white-space: nowrap;
 
-            &:hover { background: #047857; }
+            &:hover {
+              background: #047857;
+            }
           }
         }
 
@@ -461,7 +499,8 @@
           cursor: pointer;
           white-space: nowrap;
 
-          &:hover, &.active {
+          &:hover,
+          &.active {
             background: var(--primary-50);
             border-color: var(--primary-400);
             color: var(--primary-800);
@@ -511,8 +550,16 @@
                 flex-direction: column;
                 gap: 1px;
 
-                .cust-name { font-size: 0.82rem; color: var(--slate-900); }
-                .cust-phone { font-size: 0.72rem; color: var(--slate-500); }
+                .cust-name {
+                  font-size: 0.82rem;
+                  color: var(--slate-900);
+                }
+
+                .cust-phone {
+                  font-size: 0.72rem;
+                  color: var(--slate-500);
+                }
+
                 .badge-past-bills {
                   font-size: 0.65rem;
                   color: #0369a1;
@@ -552,8 +599,15 @@
           border-bottom: 1px solid var(--slate-200);
           font-size: 0.78rem;
 
-          .drawer-title { font-weight: 700; color: var(--slate-800); }
-          .drawer-count { font-size: 0.72rem; color: var(--primary-700); }
+          .drawer-title {
+            font-weight: 700;
+            color: var(--slate-800);
+          }
+
+          .drawer-count {
+            font-size: 0.72rem;
+            color: var(--primary-700);
+          }
         }
 
         .no-past-records {
@@ -714,7 +768,10 @@
             cursor: pointer;
             font-size: 0.85rem;
             padding: 2px 5px;
-            &:hover { color: var(--slate-700); }
+
+            &:hover {
+              color: var(--slate-700);
+            }
           }
         }
       }
@@ -795,7 +852,9 @@
             font-size: 0.75rem;
             color: var(--slate-500);
 
-            &.text-success { color: #059669; }
+            &.text-success {
+              color: #059669;
+            }
           }
 
           .grand-total-row {
@@ -968,8 +1027,15 @@
     }
 
     @keyframes bannerSlide {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .medicine-results-list {
@@ -982,6 +1048,7 @@
       &::-webkit-scrollbar {
         width: 6px;
       }
+
       &::-webkit-scrollbar-thumb {
         background: var(--slate-300);
         border-radius: 3px;
@@ -1038,6 +1105,7 @@
             font-size: 0.92rem;
             color: var(--slate-900);
           }
+
           .pack-badge {
             font-size: 0.68rem;
             background: var(--slate-100);
@@ -1084,6 +1152,7 @@
                 font-size: 0.9rem;
                 color: var(--primary-700);
               }
+
               .mrp {
                 font-size: 0.7rem;
                 color: var(--slate-400);
@@ -1120,8 +1189,15 @@
         text-align: center;
         color: var(--slate-400);
 
-        .icon { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
-        p { font-size: 0.85rem; }
+        .icon {
+          font-size: 2.5rem;
+          display: block;
+          margin-bottom: 0.5rem;
+        }
+
+        p {
+          font-size: 0.85rem;
+        }
 
         &.med-not-in-db {
           background: #f8fafc;
@@ -1308,7 +1384,10 @@
         .title-wrap {
           flex-wrap: wrap;
           gap: 0.35rem;
-          h2 { font-size: 0.92rem; }
+
+          h2 {
+            font-size: 0.92rem;
+          }
         }
 
         .shortcuts-hint {
@@ -1321,7 +1400,7 @@
             font-size: 0.72rem !important;
           }
 
-          > span {
+          >span {
             display: none;
           }
         }
@@ -1383,7 +1462,11 @@
 
             .item-title-row {
               gap: 0.35rem;
-              .item-name { font-size: 0.85rem; }
+
+              .item-name {
+                font-size: 0.85rem;
+              }
+
               .btn-salt-alt {
                 padding: 1px 5px !important;
                 font-size: 0.64rem !important;
@@ -1396,11 +1479,13 @@
 
             .qty-controller {
               height: 28px;
+
               .btn-qty {
                 width: 26px !important;
                 height: 26px !important;
                 font-size: 0.85rem !important;
               }
+
               .qty-input {
                 width: 34px !important;
                 height: 26px !important;
@@ -1419,7 +1504,10 @@
               flex-direction: row;
               align-items: baseline;
               gap: 0.3rem;
-              .mrp-rate { font-size: 0.65rem; }
+
+              .mrp-rate {
+                display: none;
+              }
             }
           }
 
@@ -1450,12 +1538,15 @@
 
           td:nth-child(6) {
             grid-area: total;
+            align-self: start;
             text-align: right;
             font-size: 0.88rem;
           }
 
           td:nth-child(7) {
             grid-area: del;
+            align-self: start;
+
             .btn-del {
               width: 24px !important;
               height: 24px !important;
@@ -1464,10 +1555,17 @@
           }
 
           .item-batch-info {
-            flex-wrap: wrap;
-            gap: 0.2rem;
+            flex-wrap: nowrap;
+            overflow: hidden;
+            gap: 0.25rem;
             font-size: 0.66rem;
-            line-height: 1.25;
+            line-height: 1.2;
+
+            /* Hide Rack on mobile to keep batch/exp/pack on 1 crisp line */
+            >span:nth-child(4),
+            >span:nth-child(5) {
+              display: none;
+            }
           }
         }
       }
@@ -1522,20 +1620,7 @@
         padding: 0.75rem !important;
 
         .payment-selector {
-          width: 100%;
-
-          .payment-buttons {
-            display: grid !important;
-            grid-template-columns: repeat(2, 1fr) !important;
-            gap: 0.4rem !important;
-            width: 100%;
-
-            button {
-              padding: 0.5rem 0.4rem !important;
-              font-size: 0.78rem !important;
-              min-width: 0 !important;
-            }
-          }
+          display: none;
         }
 
         .bill-totals-box {
