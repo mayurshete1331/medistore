@@ -620,7 +620,7 @@
                               }
 
                               <!-- Search Results / Catalog Items -->
-                              <div class="medicine-results-list">
+                              <div class="medicine-results-list" [class.mobile-dropdown-open]="!!searchQuery()">
                                 @if (searchQuery()) {
                                   <div class="results-meta">
                                     {{ searchResults().length }} results for "{{ searchQuery() }}"
