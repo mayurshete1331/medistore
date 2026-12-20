@@ -1289,19 +1289,93 @@
         gap: 0.5rem;
         padding: 0.65rem 0.75rem;
 
+        .title-wrap {
+          flex-wrap: wrap;
+          gap: 0.4rem;
+          h2 { font-size: 1rem; }
+        }
+
         .shortcuts-hint {
-          display: none;
+          flex-wrap: wrap;
+          gap: 0.35rem;
+
+          > span {
+            display: none;
+          }
         }
       }
 
-      .customer-section .cust-grid {
-        grid-template-columns: 1fr !important;
+      .cust-fast-bar {
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+
+        .fast-field {
+          flex: 1 1 100% !important;
+          min-width: 0 !important;
+          width: 100% !important;
+        }
+
+        .btn-new-cust-quick,
+        .btn-doctor-toggle {
+          flex: 1 1 45% !important;
+          justify-content: center !important;
+          padding: 0.5rem !important;
+        }
+      }
+
+      .checkout-footer {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.75rem !important;
+        padding: 0.75rem !important;
+
+        .payment-selector {
+          width: 100%;
+
+          .payment-buttons {
+            display: grid !important;
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 0.35rem !important;
+            width: 100%;
+
+            button {
+              padding: 0.45rem 0.25rem !important;
+              font-size: 0.72rem !important;
+            }
+          }
+        }
+
+        .bill-totals-box {
+          flex-direction: column !important;
+          align-items: stretch !important;
+          gap: 0.65rem !important;
+          width: 100%;
+
+          button {
+            width: 100% !important;
+            justify-content: center !important;
+            min-height: 44px;
+          }
+
+          .shortcut-tag {
+            display: none;
+          }
+        }
       }
     }
 
-    .payment-panel,
-    .summary-panel {
-      width: 100%;
+    .catalog-section {
+      overflow: visible !important;
+      height: auto !important;
+
+      .medicine-results-list {
+        overflow: visible !important;
+        max-height: none !important;
+      }
+
+      .shortcut-pill {
+        display: none;
+      }
     }
   }
 }
