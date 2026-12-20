@@ -327,4 +327,31 @@ html, body {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
+
+  /* Ensure all modals fit mobile screens cleanly */
+  .modal-backdrop,
+  .modal-overlay {
+    padding: 0.5rem !important;
+    align-items: flex-end !important;
+  }
+
+  .modal-card,
+  .modal-content,
+  .modal-dialog,
+  .modal-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+    border-radius: 14px !important;
+  }
+
+  /* Wrap multi-button headers & filter toolbars cleanly */
+  .page-header,
+  .section-header,
+  .header-actions,
+  .filter-row {
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
 }

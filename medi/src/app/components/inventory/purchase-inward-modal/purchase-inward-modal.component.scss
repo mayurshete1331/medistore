@@ -682,3 +682,17 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+@media (max-width: 768px) {
+  .modal-card,
+  .inward-modal-card {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .summary-stats-box {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
