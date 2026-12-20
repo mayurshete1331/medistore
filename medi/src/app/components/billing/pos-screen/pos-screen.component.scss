@@ -1302,18 +1302,24 @@
       .cart-header {
         order: 1;
         flex-wrap: wrap;
-        gap: 0.5rem;
-        padding: 0.65rem 0.75rem;
+        gap: 0.35rem;
+        padding: 0.45rem 0.65rem;
 
         .title-wrap {
           flex-wrap: wrap;
-          gap: 0.4rem;
-          h2 { font-size: 1rem; }
+          gap: 0.35rem;
+          h2 { font-size: 0.92rem; }
         }
 
         .shortcuts-hint {
           flex-wrap: wrap;
-          gap: 0.35rem;
+          gap: 0.3rem;
+
+          button {
+            min-height: 30px !important;
+            padding: 0.2rem 0.5rem !important;
+            font-size: 0.72rem !important;
+          }
 
           > span {
             display: none;
@@ -1348,8 +1354,8 @@
               "info total del"
               "qty  rate  disc";
             align-items: center;
-            gap: 0.55rem 0.5rem;
-            padding: 0.75rem 0.65rem;
+            gap: 0.25rem 0.4rem;
+            padding: 0.42rem 0.6rem;
             border-bottom: 1px solid var(--slate-200);
             background: #ffffff;
           }
@@ -1357,7 +1363,7 @@
           tr:has(.empty-cart-state) {
             display: block;
             text-align: center;
-            padding: 1.25rem 0.75rem;
+            padding: 1rem 0.75rem;
           }
 
           td {
@@ -1367,38 +1373,74 @@
             width: auto !important;
           }
 
+          button {
+            min-height: 0 !important;
+          }
+
           td:nth-child(1) {
             grid-area: info;
             min-width: 0;
+
+            .item-title-row {
+              gap: 0.35rem;
+              .item-name { font-size: 0.85rem; }
+              .btn-salt-alt {
+                padding: 1px 5px !important;
+                font-size: 0.64rem !important;
+              }
+            }
           }
 
           td:nth-child(2) {
             grid-area: qty;
+
+            .qty-controller {
+              height: 28px;
+              .btn-qty {
+                width: 26px !important;
+                height: 26px !important;
+                font-size: 0.85rem !important;
+              }
+              .qty-input {
+                width: 34px !important;
+                height: 26px !important;
+                font-size: 0.82rem !important;
+                padding: 0 !important;
+              }
+            }
           }
 
           td:nth-child(3) {
             grid-area: rate;
             text-align: left;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
+
+            .rate-box {
+              flex-direction: row;
+              align-items: baseline;
+              gap: 0.3rem;
+              .mrp-rate { font-size: 0.65rem; }
+            }
           }
 
           td:nth-child(4) {
             grid-area: disc;
             display: flex;
             align-items: center;
-            gap: 0.25rem;
+            gap: 0.2rem;
 
             &::before {
               content: "Disc%";
-              font-size: 0.68rem;
+              font-size: 0.65rem;
               color: var(--slate-500);
               font-weight: 600;
             }
 
             .disc-input {
-              width: 46px !important;
-              padding: 0.2rem 0.25rem !important;
-              font-size: 0.78rem !important;
+              width: 38px !important;
+              height: 26px !important;
+              padding: 0.1rem 0.2rem !important;
+              font-size: 0.75rem !important;
             }
           }
 
@@ -1409,16 +1451,23 @@
           td:nth-child(6) {
             grid-area: total;
             text-align: right;
-            font-size: 0.95rem;
+            font-size: 0.88rem;
           }
 
           td:nth-child(7) {
             grid-area: del;
+            .btn-del {
+              width: 24px !important;
+              height: 24px !important;
+              font-size: 0.75rem !important;
+            }
           }
 
           .item-batch-info {
             flex-wrap: wrap;
-            gap: 0.25rem;
+            gap: 0.2rem;
+            font-size: 0.66rem;
+            line-height: 1.25;
           }
         }
       }
@@ -1427,11 +1476,12 @@
         background: var(--slate-100);
         border: 1px solid var(--slate-300);
         border-radius: 4px;
-        padding: 1px 6px;
-        font-size: 0.68rem;
+        padding: 0px 5px;
+        font-size: 0.64rem;
         font-weight: 600;
         color: var(--slate-700);
         cursor: pointer;
+        line-height: 1.4;
 
         &.is-loose {
           background: #fef3c7;
