@@ -17,6 +17,8 @@ public class CorsConfig {
                         .allowedOriginPatterns(
                                 "http://localhost:*",
                                 "http://127.0.0.1:*",
+                                "https://*.amplifyapp.com",
+                                "https://*.cloudfront.net",
                                 "https://*.web.app",
                                 "https://*.firebaseapp.com",
                                 "https://*.run.app",
