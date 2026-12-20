@@ -1325,8 +1325,119 @@
         order: 2;
         flex: none !important;
         height: auto !important;
-        overflow-x: auto !important;
+        overflow-x: visible !important;
         overflow-y: visible !important;
+
+        .cart-table {
+          display: block;
+          width: 100%;
+
+          thead {
+            display: none;
+          }
+
+          tbody {
+            display: block;
+            width: 100%;
+          }
+
+          tr {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            grid-template-areas:
+              "info total del"
+              "qty  rate  disc";
+            align-items: center;
+            gap: 0.55rem 0.5rem;
+            padding: 0.75rem 0.65rem;
+            border-bottom: 1px solid var(--slate-200);
+            background: #ffffff;
+          }
+
+          tr:has(.empty-cart-state) {
+            display: block;
+            text-align: center;
+            padding: 1.25rem 0.75rem;
+          }
+
+          td {
+            display: block;
+            padding: 0 !important;
+            border: none !important;
+            width: auto !important;
+          }
+
+          td:nth-child(1) {
+            grid-area: info;
+            min-width: 0;
+          }
+
+          td:nth-child(2) {
+            grid-area: qty;
+          }
+
+          td:nth-child(3) {
+            grid-area: rate;
+            text-align: left;
+            font-size: 0.75rem;
+          }
+
+          td:nth-child(4) {
+            grid-area: disc;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+
+            &::before {
+              content: "Disc%";
+              font-size: 0.68rem;
+              color: var(--slate-500);
+              font-weight: 600;
+            }
+
+            .disc-input {
+              width: 46px !important;
+              padding: 0.2rem 0.25rem !important;
+              font-size: 0.78rem !important;
+            }
+          }
+
+          td:nth-child(5) {
+            display: none;
+          }
+
+          td:nth-child(6) {
+            grid-area: total;
+            text-align: right;
+            font-size: 0.95rem;
+          }
+
+          td:nth-child(7) {
+            grid-area: del;
+          }
+
+          .item-batch-info {
+            flex-wrap: wrap;
+            gap: 0.25rem;
+          }
+        }
+      }
+
+      .unit-inline-pill {
+        background: var(--slate-100);
+        border: 1px solid var(--slate-300);
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        cursor: pointer;
+
+        &.is-loose {
+          background: #fef3c7;
+          border-color: #fde68a;
+          color: #92400e;
+        }
       }
 
       .customer-section-compact {

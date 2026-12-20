@@ -48,8 +48,7 @@
       <table class="cart-table">
         <thead>
           <tr>
-            <th style="width: 32%;">Medicine Name & Batch</th>
-            <th>Unit Type</th>
+            <th style="width: 36%;">Medicine Name & Batch</th>
             <th>Quantity</th>
             <th>Rate (₹)</th>
             <th>Disc %</th>
@@ -82,21 +81,16 @@
                     <span>Exp: {{ item.selectedBatch.expiryDate }}</span>
                     <span>•</span>
                     <span>Rack: {{ item.medicine.rackLocation }}</span>
+                    <button
+                      type="button"
+                      class="unit-inline-pill"
+                      [class.is-loose]="item.saleType === 'LOOSE_UNIT'"
+                      (click)="toggleUnit(item.id)"
+                      title="Click to toggle between Full Pack and Loose Units">
+                      {{ item.saleType === 'FULL_PACK' ? '📦 Pack (' + item.medicine.unitsPerPack + ')' : '💊 Loose (' + item.medicine.unitLabel + ')' }}
+                    </button>
                   </div>
                 </div>
-              </td>
-
-              <!-- Unit Toggle (Full Strip vs Loose Tablet) -->
-              <td>
-                <button
-                  type="button"
-                  class="unit-toggle-btn"
-                  [class.is-loose]="item.saleType === 'LOOSE_UNIT'"
-                  (click)="toggleUnit(item.id)"
-                  title="Click to toggle between Full Pack and Loose Units">
-                  <span class="icon">{{ item.saleType === 'FULL_PACK' ? '📦' : '💊' }}</span>
-                  <span>{{ item.saleType === 'FULL_PACK' ? 'Pack (' + item.medicine.unitsPerPack + ')' : 'Loose (' + item.medicine.unitLabel + ')' }}</span>
-                </button>
               </td>
 
               <!-- Quantity Controls -->
@@ -152,7 +146,7 @@
                 </tr>
                 } @empty {
                 <tr>
-                  <td colspan="8" class="empty-cart-state">
+                  <td colspan="7" class="empty-cart-state">
                     <div class="empty-wrap">
                       <span class="empty-cart-icon">🛒</span>
                       <h3>Counter Cart is Empty</h3>
