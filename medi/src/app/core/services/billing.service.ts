@@ -19,6 +19,7 @@ export class BillingService {
   readonly cart = signal<CartItem[]>([]);
   readonly invoices = signal<Invoice[]>(this.loadInvoices());
   readonly activeInvoice = signal<Invoice | null>(null);
+  readonly billingMode = signal<'RETAIL' | 'WHOLESALE'>('RETAIL');
 
   constructor() {
     this.syncInvoicesFromBackend();
@@ -181,10 +182,14 @@ export class BillingService {
       item => item.medicine.id === medicine.id && item.selectedBatch.id === batch.id && item.saleType === saleType
     );
 
-    // Calculate effective unit price
+    // Calculate effective unit price (PTR/purchasePrice in WHOLESALE mode, MRP/salePrice in RETAIL mode)
+    const basePackPrice = this.billingMode() === 'WHOLESALE' && batch.purchasePrice > 0
+      ? batch.purchasePrice
+      : batch.salePrice;
+
     const unitPrice = saleType === 'FULL_PACK' 
-      ? batch.salePrice 
-      : +(batch.salePrice / medicine.unitsPerPack).toFixed(2);
+      ? basePackPrice 
+      : +(basePackPrice / medicine.unitsPerPack).toFixed(2);
 
     const costPrice = saleType === 'FULL_PACK'
       ? batch.purchasePrice
@@ -208,6 +213,7 @@ export class BillingService {
         selectedBatch: batch,
         saleType,
         quantity,
+        freeQuantity: 0,
         unitPrice,
         mrp: saleType === 'FULL_PACK' ? batch.mrp : +(batch.mrp / medicine.unitsPerPack).toFixed(2),
         costPrice,
@@ -238,6 +244,28 @@ export class BillingService {
     const updated = this.cart().map(item => {
       if (item.id !== itemId) return item;
       return this.recalculateCartItem({ ...item, discountPercent: safeDiscount });
+    });
+    this.cart.set(updated);
+  }
+
+  setBillingMode(mode: 'RETAIL' | 'WHOLESALE'): void {
+    this.billingMode.set(mode);
+  }
+
+  updateFreeQuantity(itemId: string, freeQty: number): void {
+    const safeFree = Math.max(0, Math.floor(Number(freeQty) || 0));
+    const updated = this.cart().map(item => {
+      if (item.id !== itemId) return item;
+      return { ...item, freeQuantity: safeFree };
+    });
+    this.cart.set(updated);
+  }
+
+  updateUnitPrice(itemId: string, newPrice: number): void {
+    const safePrice = Math.max(0, Number(newPrice) || 0);
+    const updated = this.cart().map(item => {
+      if (item.id !== itemId) return item;
+      return this.recalculateCartItem({ ...item, unitPrice: safePrice });
     });
     this.cart.set(updated);
   }
@@ -301,9 +329,9 @@ export class BillingService {
     const now = new Date();
     const invNumber = 'INV-' + now.getFullYear() + '-' + String(this.invoices().length + 1).padStart(4, '0');
 
-    // Calculate total cost price for profit calculation
+    // Calculate total cost price for profit calculation (including free scheme qty)
     const totalCostPrice = this.cart().reduce((sum, item) => {
-      return sum + (item.costPrice * item.quantity);
+      return sum + (item.costPrice * (item.quantity + (item.freeQuantity || 0)));
     }, 0);
 
     const grossProfit = +(this.cartSubtotal() - totalCostPrice).toFixed(2);
@@ -326,16 +354,17 @@ export class BillingService {
       paymentMode,
       paymentStatus: paymentMode === 'KHATA' ? 'CREDIT_KHATA' : 'PAID',
       hasScheduleH: this.cartHasScheduleH(),
-      dispensedBy: 'Counter 1'
+      dispensedBy: 'Counter 1',
+      billingMode: this.billingMode()
     };
 
-    // Deduct stock from inventory with cut-strip dispensing support
+    // Deduct stock from inventory with cut-strip dispensing support (including free scheme qty)
     this.cart().forEach(item => {
       this.inventoryService.deductStock(
         item.medicine.id,
         item.selectedBatch.id,
         item.saleType,
-        item.quantity,
+        item.quantity + (item.freeQuantity || 0),
         item.medicine.unitsPerPack || 1
       );
     });

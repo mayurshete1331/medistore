@@ -48,3 +48,19 @@ export interface PurchaseOrder {
   status: 'PENDING_APPROVAL' | 'APPROVED' | 'DISPATCHED_WHATSAPP' | 'DISPATCHED_EMAIL' | 'RECEIVED';
   dispatchLog?: string;
 }
+
+export interface WholesalerStockItem {
+  id: string;
+  supplierId: string;
+  supplierName: string;
+  supplierWhatsapp?: string;
+  medicineName: string;
+  company?: string;
+  batch?: string;
+  expiry?: string;
+  availableQty: number;
+  ptr: number;
+  mrp: number;
+  scheme?: string;
+  updatedAt: string;
+}

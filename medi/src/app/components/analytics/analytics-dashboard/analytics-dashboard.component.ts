@@ -5,10 +5,10 @@ import { BillingService } from '../../../core/services/billing.service';
 import { TopSellingMedicine, SalesTrendPoint } from '../../../core/models/analytics.model';
 
 @Component({
-    selector: 'app-analytics-dashboard',
-    imports: [CommonModule],
-    templateUrl: './analytics-dashboard.component.html',
-    styleUrls: ['./analytics-dashboard.component.scss']
+  selector: 'app-analytics-dashboard',
+  imports: [CommonModule],
+  templateUrl: './analytics-dashboard.component.html',
+  styleUrls: ['./analytics-dashboard.component.scss']
 })
 export class AnalyticsDashboardComponent {
   analyticsService = inject(AnalyticsService);
@@ -16,7 +16,98 @@ export class AnalyticsDashboardComponent {
 
   selectedDateRange = signal<'TODAY' | 'THIS_WEEK' | 'THIS_MONTH' | 'ALL'>('THIS_MONTH');
 
-  financials = this.analyticsService.financialSummary;
+  financials = computed(() => {
+    const range = this.selectedDateRange();
+    let invoices = this.billingService.invoices();
+    const now = new Date();
+    const todayStr = now.toISOString().split('T')[0];
+    const thisMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+    if (range === 'TODAY') {
+      invoices = invoices.filter(i => (i.timestamp || '').startsWith(todayStr));
+    } else if (range === 'THIS_MONTH') {
+      invoices = invoices.filter(i => (i.timestamp || '').startsWith(thisMonthStr));
+    }
+
+    let totalRevenue = 0;
+    let totalCostOfGoods = 0;
+    let grossProfit = 0;
+    let totalTax = 0;
+    let totalUnitsSold = 0;
+    let cashRevenue = 0;
+    let upiRevenue = 0;
+    let cardRevenue = 0;
+    let khataCreditRevenue = 0;
+    let retailRevenue = 0;
+    let retailProfit = 0;
+    let wholesaleRevenue = 0;
+    let wholesaleProfit = 0;
+
+    for (const inv of invoices) {
+      if (inv.isReturned) continue;
+      const rev = inv.grandTotal || 0;
+      const cost = inv.totalCostPrice || 0;
+      const profit = inv.grossProfit || 0;
+      totalRevenue += rev;
+      totalCostOfGoods += cost;
+      grossProfit += profit;
+      totalTax += inv.totalTax || 0;
+
+      for (const item of (inv.items || [])) {
+        totalUnitsSold += (item.quantity || 0) + (item.freeQuantity || 0);
+      }
+
+      if (inv.paymentMode === 'CASH') cashRevenue += rev;
+      else if (inv.paymentMode === 'UPI') upiRevenue += rev;
+      else if (inv.paymentMode === 'CARD') cardRevenue += rev;
+      else if (inv.paymentMode === 'KHATA') khataCreditRevenue += rev;
+
+      if (inv.billingMode === 'WHOLESALE') {
+        wholesaleRevenue += rev;
+        wholesaleProfit += profit;
+      } else {
+        retailRevenue += rev;
+        retailProfit += profit;
+      }
+    }
+
+    const netMarginPercent = totalRevenue > 0 ? +((grossProfit / totalRevenue) * 100).toFixed(1) : 0;
+    const cogsPct = totalRevenue > 0 ? Math.min(100, Math.max(0, +((totalCostOfGoods / totalRevenue) * 100).toFixed(1))) : 0;
+    const taxPct = totalRevenue > 0 ? Math.min(100 - cogsPct, Math.max(0, +((totalTax / totalRevenue) * 100).toFixed(1))) : 0;
+    const profitPct = totalRevenue > 0 ? Math.max(0, +(100 - cogsPct - taxPct).toFixed(1)) : 0;
+
+    const upiPct = totalRevenue > 0 ? +((upiRevenue / totalRevenue) * 100).toFixed(1) : 0;
+    const cashPct = totalRevenue > 0 ? +((cashRevenue / totalRevenue) * 100).toFixed(1) : 0;
+    const cardPct = totalRevenue > 0 ? +((cardRevenue / totalRevenue) * 100).toFixed(1) : 0;
+    const khataPct = totalRevenue > 0 ? Math.max(0, +(100 - upiPct - cashPct - cardPct).toFixed(1)) : 0;
+
+    return {
+      totalRevenue: +totalRevenue.toFixed(2),
+      totalCostOfGoods: +totalCostOfGoods.toFixed(2),
+      grossProfit: +grossProfit.toFixed(2),
+      totalTax: +totalTax.toFixed(2),
+      netMarginPercent,
+      totalInvoices: invoices.length,
+      totalUnitsSold,
+      cashRevenue: +cashRevenue.toFixed(2),
+      upiRevenue: +upiRevenue.toFixed(2),
+      cardRevenue: +cardRevenue.toFixed(2),
+      khataCreditRevenue: +khataCreditRevenue.toFixed(2),
+      retailRevenue: +retailRevenue.toFixed(2),
+      retailProfit: +retailProfit.toFixed(2),
+      wholesaleRevenue: +wholesaleRevenue.toFixed(2),
+      wholesaleProfit: +wholesaleProfit.toFixed(2),
+      cogsPct,
+      taxPct,
+      profitPct,
+      pnlConicGradient: totalRevenue > 0
+        ? `conic-gradient(#3b82f6 0% ${cogsPct}%, #f59e0b ${cogsPct}% ${cogsPct + taxPct}%, #10b981 ${cogsPct + taxPct}% 100%)`
+        : 'conic-gradient(#e2e8f0 0% 100%)',
+      paymentConicGradient: totalRevenue > 0
+        ? `conic-gradient(#0f766e 0% ${upiPct}%, #16a34a ${upiPct}% ${upiPct + cashPct}%, #6366f1 ${upiPct + cashPct}% ${upiPct + cashPct + cardPct}%, #f59e0b ${upiPct + cashPct + cardPct}% 100%)`
+        : 'conic-gradient(#e2e8f0 0% 100%)'
+    };
+  });
   topMedicines = this.analyticsService.topSellingMedicines;
   salesTrends = this.analyticsService.salesTrends;
   stockHealth = this.analyticsService.stockHealth;

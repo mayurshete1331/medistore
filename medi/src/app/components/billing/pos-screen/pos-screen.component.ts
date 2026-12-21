@@ -98,6 +98,9 @@ export class PosScreenComponent implements OnInit, OnDestroy {
 
   // New Customer Registration Inputs
   newCustomerName = signal('');
+  buyerGstin = signal('');
+  buyerDlNumber = signal('');
+  billingMode = this.billingService.billingMode;
   newCustomerPhone = signal('');
   newCustomerAddress = signal('');
   newCustomerEmail = signal('');
@@ -959,19 +962,36 @@ export class PosScreenComponent implements OnInit, OnDestroy {
       phone: this.customerPhone().trim(),
       address: this.customerAddress().trim(),
       doctorName: this.doctorName().trim(),
-      doctorRegNo: this.doctorRegNo().trim()
+      doctorRegNo: this.doctorRegNo().trim(),
+      gstin: this.buyerGstin().trim(),
+      dlNumber: this.buyerDlNumber().trim()
     };
 
     try {
       const invoice = this.billingService.generateInvoice(customer, payment, this.prescriptionPhoto());
       this.prescriptionPhoto.set(null);
       this.customerAddress.set('');
+      this.buyerGstin.set('');
+      this.buyerDlNumber.set('');
       this.completedInvoice.set(invoice);
       this.showInvoiceModal.set(true);
       this.showUpiQrModal.set(false);
     } catch (err: any) {
       this.showToast('⛔ Billing Failed: ' + (err.message || 'Compliance Violation'));
     }
+  }
+
+  setBillingMode(mode: 'RETAIL' | 'WHOLESALE'): void {
+    this.billingService.setBillingMode(mode);
+    this.showToast(mode === 'WHOLESALE' ? '🏭 Switched to Wholesale B2B Billing (PTR + Free Scheme)' : '🏷️ Switched to Retail Billing');
+  }
+
+  updateFreeQty(itemId: string, freeQty: number): void {
+    this.billingService.updateFreeQuantity(itemId, freeQty);
+  }
+
+  updateRate(itemId: string, rate: number): void {
+    this.billingService.updateUnitPrice(itemId, rate);
   }
 
   onRxPhotoSelected(event: Event): void {

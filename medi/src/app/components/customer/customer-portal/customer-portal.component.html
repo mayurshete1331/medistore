@@ -6,7 +6,7 @@
       <span class="avatar-tag">👤</span>
       <div class="meta-texts">
         <span class="user-greeting">Hi, <strong>{{ currentUser()?.name || 'Customer' }}</strong></span>
-        <span class="address-preview tabular">📍 {{ deliveryAddress() || 'Standard Delivery' }}</span>
+        <span class="address-preview tabular">💵 Cash on Delivery (COD)</span>
       </div>
     </div>
 
@@ -164,32 +164,23 @@
       @if (cart().length > 0) {
         <div class="checkout-form">
           <div class="form-group">
-            <label>Ordering For (Patient Name) <span style="font-weight: normal; color: #64748b;">(Optional if family member)</span></label>
+            <label>Full Name *</label>
             <input 
               type="text" 
               [ngModel]="familyMemberName()" 
               (ngModelChange)="familyMemberName.set($event)"
-              placeholder="e.g. Mother / Spouse / Child" 
-              class="form-control" 
-            />
-          </div>
-          <div class="form-group">
-            <label>Delivery Address *</label>
-            <input 
-              type="text" 
-              [ngModel]="deliveryAddress()" 
-              (ngModelChange)="deliveryAddress.set($event)"
-              placeholder="Full delivery address with flat/street/landmark" 
+              placeholder="Enter your full name" 
               class="form-control" 
             />
           </div>
 
           <div class="form-group">
-            <label>Contact Phone (for delivery agent)</label>
+            <label>Mobile Number *</label>
             <input 
               type="tel" 
               [ngModel]="customerPhone()" 
               (ngModelChange)="customerPhone.set($event)"
+              placeholder="10-digit mobile number"
               class="form-control tabular" 
             />
           </div>
@@ -198,19 +189,8 @@
           <div class="form-group rx-upload-section">
             <div class="rx-upload-title-row">
               <label>Doctor's Prescription Slip (Rx)</label>
-              @if (cartHasScheduleH()) {
-                <span class="badge badge-danger">Mandatory (Schedule H)</span>
-              } @else {
-                <span class="badge badge-secondary">Optional (OTC)</span>
-              }
+              <span class="badge badge-secondary">Optional</span>
             </div>
-
-            @if (cartHasScheduleH() && !prescriptionSlip()) {
-              <div class="rx-mandatory-alert">
-                <span class="alert-icon">⚠️</span>
-                <span>Under Drugs & Cosmetics rules, uploading a doctor's prescription is legally mandatory for antibiotics/Schedule H drugs in your bag.</span>
-              </div>
-            }
 
             @if (!prescriptionSlip()) {
               <div class="rx-dropzone">
@@ -241,37 +221,14 @@
             }
           </div>
 
-          <!-- Payment Options (User Requirement: Online or COD) -->
+          <!-- Payment Mode: Cash on Delivery Only -->
           <div class="payment-selection-box">
-            <label class="pay-title">Choose Payment Option:</label>
-
-            <label class="pay-radio-card" [class.selected]="paymentMethod() === 'COD'">
-              <input 
-                type="radio" 
-                name="custPayment" 
-                value="COD" 
-                [checked]="paymentMethod() === 'COD'"
-                (change)="paymentMethod.set('COD')" 
-              />
+            <div class="pay-radio-card selected" style="cursor: default;">
               <div class="radio-content">
                 <span class="opt-name">💵 Cash on Delivery (COD)</span>
-                <span class="opt-desc">Pay cash to delivery boy when medicines arrive</span>
+                <span class="opt-desc">Pay when medicines are delivered / picked up</span>
               </div>
-            </label>
-
-            <label class="pay-radio-card" [class.selected]="paymentMethod() === 'ONLINE_PAID'">
-              <input 
-                type="radio" 
-                name="custPayment" 
-                value="ONLINE_PAID" 
-                [checked]="paymentMethod() === 'ONLINE_PAID'"
-                (change)="paymentMethod.set('ONLINE_PAID')" 
-              />
-              <div class="radio-content">
-                <span class="opt-name">📱 Pay Online (UPI / Credit / Debit)</span>
-                <span class="opt-desc">Fast, contactless digital checkout</span>
-              </div>
-            </label>
+            </div>
           </div>
 
           <!-- Bill Summary -->
@@ -291,7 +248,7 @@
           </div>
 
           <button type="button" class="btn btn-primary btn-lg place-btn" (click)="placeOrder()">
-            Place Order ({{ paymentMethod() === 'COD' ? 'Cash on Delivery' : 'Pay Online' }})
+            Place Order (Cash on Delivery)
           </button>
         </div>
       }

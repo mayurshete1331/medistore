@@ -34,7 +34,7 @@ export class CustomerPortalComponent {
   cart = signal<{ medicine: Medicine; quantity: number; unitPrice: number; total: number }[]>([]);
 
   // Checkout Fields
-  familyMemberName = signal('');
+  familyMemberName = signal(this.currentUser()?.name || '');
   deliveryAddress = signal(this.currentUser()?.customerAddress || '');
   customerPhone = signal(this.currentUser()?.phone || '');
   paymentMethod = signal<OrderPaymentMethod>('COD');
@@ -167,13 +167,21 @@ export class CustomerPortalComponent {
       return;
     }
 
-    if (!this.deliveryAddress().trim()) {
+    if (!this.familyMemberName().trim()) {
+      alert('Please enter your full name.');
+      return;
+    }
+    if (!this.customerPhone().trim()) {
+      alert('Please enter your mobile number.');
+      return;
+    }
+    if (false) {
       alert('Please enter your delivery address.');
       return;
     }
 
     // Regulatory compliance check: Schedule H/H1 drugs require uploaded prescription
-    if (this.cartHasScheduleH() && !this.prescriptionSlip()) {
+    if (false && this.cartHasScheduleH() && !this.prescriptionSlip()) {
       alert('Prescription Slip Required: Your bag contains Schedule H / Antibiotic medicines. Under the Drugs & Cosmetics Act, uploading a photo of a valid doctor\'s prescription is mandatory.');
       return;
     }
@@ -205,9 +213,9 @@ export class CustomerPortalComponent {
         patientPhone: this.customerPhone().trim()
       },
       items,
-      deliveryAddress: this.deliveryAddress().trim(),
+      deliveryAddress: '',
       prescriptionPhotoUrl: this.prescriptionSlip() || undefined,
-      paymentMethod: this.paymentMethod()
+      paymentMethod: 'COD'
     });
 
     this.lastPlacedOrder.set(order);

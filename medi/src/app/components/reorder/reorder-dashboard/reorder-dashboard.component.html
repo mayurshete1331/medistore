@@ -26,6 +26,27 @@
     </div>
   }
 
+  <!-- Mode Switcher Tabs (Auto-Reorder vs Amruth-Style Wholesaler Stock Finder) -->
+  <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;">
+    <button
+      type="button"
+      class="btn"
+      [class.btn-primary]="activeTab() === 'REORDER'"
+      [class.btn-secondary]="activeTab() !== 'REORDER'"
+      (click)="activeTab.set('REORDER')">
+      🛒 Low Stock &amp; Auto-Reorder ({{ activeReorders().length }})
+    </button>
+    <button
+      type="button"
+      class="btn"
+      [class.btn-primary]="activeTab() === 'WHOLESALER_STOCK'"
+      [class.btn-secondary]="activeTab() !== 'WHOLESALER_STOCK'"
+      (click)="activeTab.set('WHOLESALER_STOCK')">
+      🌐 Wholesaler Stock Finder &amp; 1-Click Order ({{ wholesalerCatalog().length }})
+    </button>
+  </div>
+
+  @if (activeTab() === 'REORDER') {
   <!-- KPI Summary Banner -->
   <div class="kpi-banner medi-card">
     <div class="kpi-item">
@@ -237,6 +258,178 @@
       </table>
     </div>
   </div>
+
+  }
+
+  @if (activeTab() === 'WHOLESALER_STOCK') {
+    <!-- Amruth-Style Wholesaler Stock Upload & Search Bar -->
+    <div class="medi-card" style="padding: 1rem; margin-bottom: 1rem;">
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; justify-content: space-between; margin-bottom: 0.85rem;">
+        <div style="flex: 1; min-width: 220px;">
+          <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">
+            🔍 Search Medicine / Company Across Wholesalers (1-Click Stock Check)
+          </label>
+          <input
+            type="text"
+            [ngModel]="wholesalerSearch()"
+            (ngModelChange)="wholesalerSearch.set($event)"
+            placeholder="Type e.g. Dolo 650, Azithral, Cipla..."
+            style="width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem;"
+          />
+        </div>
+
+        <div style="min-width: 180px;">
+          <label style="display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px;">
+            🏢 Filter Wholesaler
+          </label>
+          <select
+            [ngModel]="selectedWholesalerFilter()"
+            (ngModelChange)="selectedWholesalerFilter.set($event)"
+            style="width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem;">
+            <option value="ALL">All Wholesalers ({{ suppliers().length }})</option>
+            @for (sup of suppliers(); track sup.id) {
+              <option [value]="sup.id">{{ sup.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- Import Daily Stock CSV from Amruth / Excel -->
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding-top: 0.75rem; border-top: 1px dashed #cbd5e1;">
+        <span style="font-size: 0.8rem; font-weight: 700; color: #334155;">📤 Upload Wholesaler Stock (Amruth / Excel CSV):</span>
+        <select
+          [ngModel]="uploadWholesalerId()"
+          (ngModelChange)="uploadWholesalerId.set($event)"
+          style="padding: 0.4rem 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem;">
+          @for (sup of suppliers(); track sup.id) {
+            <option [value]="sup.id">{{ sup.name }}</option>
+          }
+        </select>
+
+        <label class="btn btn-sm btn-primary" style="cursor: pointer; margin: 0;">
+          📁 Choose CSV File
+          <input type="file" accept=".csv,text/csv" (change)="onWholesalerCsvSelected($event)" style="display: none;" />
+        </label>
+
+        <button type="button" class="btn btn-sm btn-secondary" (click)="downloadSampleAmruthCsv()">
+          ⬇️ Sample CSV
+        </button>
+
+        @if (wholesalerCatalog().length > 0) {
+          <button type="button" class="btn btn-sm btn-secondary" style="margin-left: auto; color: #b91c1c;" (click)="clearSupplierCatalog()">
+            🗑️ Clear Stock
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- 1-Click B2B Order Cart Summary (Grouped by Wholesaler) -->
+    @if (b2bCartTotalCount() > 0) {
+      <div class="medi-card" style="padding: 0.9rem 1rem; margin-bottom: 1rem; background: #f0fdf4; border: 1px solid #86efac;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem;">
+          <strong style="color: #166534; font-size: 0.92rem;">🛒 Ready to Order ({{ b2bCartTotalCount() }} items selected)</strong>
+          <button type="button" class="btn btn-sm btn-secondary" (click)="clearB2bCart()">Clear Selection</button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+          @for (grp of b2bCartGrouped(); track grp.supplierId) {
+            <button
+              type="button"
+              class="btn btn-sm"
+              style="background: #16a34a; color: #ffffff; border: none; font-weight: 600;"
+              (click)="sendB2bWhatsAppOrder(grp.supplierId)">
+              💬 Send {{ grp.items.length }} items to {{ grp.supplierName }} (Est. ₹{{ grp.totalPtr | number:'1.2-2' }})
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Live Wholesaler Stock Table -->
+    <div class="table-card medi-card">
+      <div class="table-header">
+        <div class="title">Live Wholesaler Stock Availability ({{ filteredWholesalerStock().length }} items)</div>
+        <div class="legend">
+          <span>💡 <strong>Free ₹0 B2B Order:</strong> Enter qty &amp; send directly on WhatsApp</span>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="reorder-table">
+          <thead>
+            <tr>
+              <th>Medicine &amp; Company</th>
+              <th>Wholesaler</th>
+              <th>Available Stock</th>
+              <th>PTR / Rate (₹)</th>
+              <th>MRP (₹)</th>
+              <th>Scheme</th>
+              <th>Batch / Exp</th>
+              <th style="text-align: right;">Order Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ws of filteredWholesalerStock(); track ws.id) {
+              <tr>
+                <td>
+                  <div style="font-weight: 700; color: #0f172a;">{{ ws.medicineName }}</div>
+                  @if (ws.company) {
+                    <div style="font-size: 0.76rem; color: #64748b;">{{ ws.company }}</div>
+                  }
+                </td>
+                <td>
+                  <span style="font-weight: 600; color: #1e293b;">{{ ws.supplierName }}</span>
+                </td>
+                <td>
+                  <span class="badge" [class.badge-success]="ws.availableQty > 10" [class.badge-warning]="ws.availableQty <= 10">
+                    {{ ws.availableQty }} in stock
+                  </span>
+                </td>
+                <td class="tabular" style="font-weight: 700;">₹{{ ws.ptr | number:'1.2-2' }}</td>
+                <td class="tabular" style="color: #64748b;">₹{{ ws.mrp | number:'1.2-2' }}</td>
+                <td>
+                  @if (ws.scheme) {
+                    <span class="badge badge-success">{{ ws.scheme }}</span>
+                  } @else {
+                    <span style="color: #94a3b8;">—</span>
+                  }
+                </td>
+                <td style="font-size: 0.78rem; color: #475569;">
+                  {{ ws.batch || '-' }} • {{ ws.expiry || '-' }}
+                </td>
+                <td style="text-align: right;">
+                  <div style="display: inline-flex; align-items: center; gap: 4px;">
+                    <input
+                      type="number"
+                      min="0"
+                      [ngModel]="b2bCart()[ws.id] || 0"
+                      (ngModelChange)="updateB2bCartQty(ws.id, $event)"
+                      style="width: 64px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px; text-align: center; font-weight: 600;"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      (click)="updateB2bCartQty(ws.id, (b2bCart()[ws.id] || 0) + 1)">
+                      +1
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-state-cell">
+                  <div class="empty-state">
+                    <span class="icon">🌐</span>
+                    <h3>No Wholesaler Stock Uploaded Yet</h3>
+                    <p>Select a distributor above and upload their daily CSV/Excel stock list (or click <strong>Sample CSV</strong> to test how Amruth-style 1-click stock lookup works).</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
 
   <!-- Workflow Explanation Card -->
   <div class="workflow-guide medi-card">

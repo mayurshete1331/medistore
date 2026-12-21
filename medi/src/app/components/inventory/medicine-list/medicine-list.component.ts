@@ -184,6 +184,23 @@ export class MedicineListComponent {
     });
   }
 
+  exportStockCsv(): void {
+    const esc = (v: any) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const header = 'Brand Name,Generic Salt,Category,Rack,Stock Packs,MRP,Sale Price,Earliest Expiry,Schedule H,Schedule H1,Narcotic';
+    const rows = this.filteredMedicines().map(m => [
+      esc(m.brandName), esc(m.genericName), esc(m.category), esc(m.rackLocation),
+      m.totalStockPacks, m.batches?.[0]?.mrp ?? 0, m.batches?.[0]?.salePrice ?? 0,
+      esc(m.batches?.[0]?.expiryDate ?? ''), m.isScheduleH ? 'Yes' : 'No', m.isScheduleH1 ? 'Yes' : 'No', m.isNarcotic ? 'Yes' : 'No'
+    ].join(','));
+    const blob = new Blob(['\uFEFF' + header + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'medistore-stock-list.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   downloadSampleCsv(): void {
     const headers = 'brandName,genericName,category,manufacturer,hsnCode,gstRate,packaging,unitsPerPack,unitLabel,rackLocation,isScheduleH,isScheduleH1,isNarcotic,barcode,batchNumber,expiryDate,purchasePrice,mrp,salePrice,stockPacks';
     const sample1 = 'Dolo 650,Paracetamol 650mg,Tablet,Micro Labs,3004,12,15 Tablets/Strip,15,Tab,Rack A-01,false,false,false,890123456001,DL65-01,2027-08-31,22.00,33.60,32.00,50';

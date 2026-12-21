@@ -11,6 +11,26 @@
       </div>
 
       <div class="shortcuts-hint">
+        <div style="display: inline-flex; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #f8fafc;">
+          <button
+            type="button"
+            class="btn btn-sm"
+            [style.background]="billingMode() === 'RETAIL' ? '#0f766e' : 'transparent'"
+            [style.color]="billingMode() === 'RETAIL' ? '#fff' : '#475569'"
+            style="border: none; border-radius: 0; padding: 4px 8px; font-size: 0.75rem; font-weight: 700;"
+            (click)="setBillingMode('RETAIL')">
+            🏷️ Retail
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            [style.background]="billingMode() === 'WHOLESALE' ? '#0f766e' : 'transparent'"
+            [style.color]="billingMode() === 'WHOLESALE' ? '#fff' : '#475569'"
+            style="border: none; border-radius: 0; padding: 4px 8px; font-size: 0.75rem; font-weight: 700;"
+            (click)="setBillingMode('WHOLESALE')">
+            🏭 Wholesale B2B
+          </button>
+        </div>
         <button type="button" class="btn btn-sm btn-secondary" (click)="openSalesReturnModal()" title="Process Customer Return & Credit Note" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; font-weight: 600;">
           🔄 Return / Refund
         </button>
@@ -106,12 +126,38 @@
                     />
                     <button type="button" class="btn-qty" (click)="updateQty(item.id, item.quantity + 1)">+</button>
                   </div>
+                  @if (billingMode() === 'WHOLESALE') {
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 4px; font-size: 0.72rem; color: #0f766e; font-weight: 700;">
+                      <span>+Free:</span>
+                      <input
+                        type="number"
+                        min="0"
+                        [ngModel]="item.freeQuantity || 0"
+                        (ngModelChange)="updateFreeQty(item.id, $event)"
+                        style="width: 44px; padding: 2px 4px; border: 1px solid #99f6e4; border-radius: 4px; text-align: center; font-weight: 700; background: #f0fdfa;"
+                      />
+                    </div>
+                  }
                 </td>
 
                 <!-- Unit Rate -->
                 <td class="tabular">
                   <div class="rate-box">
-                    <span class="sale-rate">₹{{ item.unitPrice | number:'1.2-2' }}</span>
+                    @if (billingMode() === 'WHOLESALE') {
+                      <div style="display: flex; align-items: center; gap: 2px;">
+                        <span style="font-size: 0.72rem; color: #64748b;">PTR ₹</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          [ngModel]="item.unitPrice"
+                          (ngModelChange)="updateRate(item.id, $event)"
+                          style="width: 66px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-weight: 700; text-align: right;"
+                        />
+                      </div>
+                    } @else {
+                      <span class="sale-rate">₹{{ item.unitPrice | number:'1.2-2' }}</span>
+                    }
                     <span class="mrp-rate">MRP ₹{{ item.mrp | number:'1.2-2' }}</span>
                   </div>
                 </td>
@@ -249,6 +295,27 @@
                         (click)="showDoctorFields.set(!showDoctorFields())">
                         🩺 {{ showDoctorFields() ? 'Hide Rx' : '+ Doctor / Rx' }}
                       </button>
+                    }
+
+                    @if (billingMode() === 'WHOLESALE') {
+                      <div style="display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 4px;">
+                        <input
+                          type="text"
+                          [ngModel]="buyerGstin()"
+                          (ngModelChange)="buyerGstin.set($event)"
+                          placeholder="Buyer GSTIN (Optional)"
+                          class="fast-input"
+                          style="flex: 1; min-width: 140px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.78rem;"
+                        />
+                        <input
+                          type="text"
+                          [ngModel]="buyerDlNumber()"
+                          (ngModelChange)="buyerDlNumber.set($event)"
+                          placeholder="Buyer Drug License No. (Optional)"
+                          class="fast-input"
+                          style="flex: 1; min-width: 140px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.78rem;"
+                        />
+                      </div>
                     }
                     <input #rxPhotoInput type="file" accept="image/*" capture="environment" (change)="onRxPhotoSelected($event)" hidden />
                     <button

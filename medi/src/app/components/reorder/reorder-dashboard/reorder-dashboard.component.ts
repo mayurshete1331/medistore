@@ -1,9 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+﻿import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ReorderService } from '../../../core/services/reorder.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { Supplier, ReorderItem } from '../../../core/models/supplier.model';
+import { Supplier, ReorderItem, WholesalerStockItem } from '../../../core/models/supplier.model';
 
 @Component({
     selector: 'app-reorder-dashboard',
@@ -23,6 +23,57 @@ export class ReorderDashboardComponent {
 
   selectedSupplierForBulk = signal<string>(this.suppliers()[0]?.id || '');
   toastMessage = signal<string | null>(null);
+
+  // Amruth-style Wholesaler Stock Finder & 1-Click B2B Order
+  activeTab = signal<'REORDER' | 'WHOLESALER_STOCK'>('REORDER');
+  wholesalerCatalog = this.reorderService.wholesalerCatalog;
+  wholesalerSearch = signal<string>('');
+  selectedWholesalerFilter = signal<string>('ALL');
+  uploadWholesalerId = signal<string>(this.suppliers()[0]?.id || '');
+  b2bCart = signal<Record<string, number>>({});
+
+  filteredWholesalerStock = computed<WholesalerStockItem[]>(() => {
+    const query = this.wholesalerSearch().trim().toLowerCase();
+    const supFilter = this.selectedWholesalerFilter();
+    return this.wholesalerCatalog().filter(item => {
+      if (supFilter !== 'ALL' && item.supplierId !== supFilter) return false;
+      if (!query) return true;
+      return (
+        item.medicineName.toLowerCase().includes(query) ||
+        (item.company || '').toLowerCase().includes(query) ||
+        item.supplierName.toLowerCase().includes(query)
+      );
+    });
+  });
+
+  b2bCartGrouped = computed(() => {
+    const cart = this.b2bCart();
+    const catalogMap = new Map(this.wholesalerCatalog().map(i => [i.id, i]));
+    const groups = new Map<string, { supplierId: string; supplierName: string; items: { item: WholesalerStockItem; orderQty: number }[]; totalPtr: number }>();
+
+    for (const [id, qty] of Object.entries(cart)) {
+      if (!qty || qty <= 0) continue;
+      const item = catalogMap.get(id);
+      if (!item) continue;
+      if (!groups.has(item.supplierId)) {
+        groups.set(item.supplierId, {
+          supplierId: item.supplierId,
+          supplierName: item.supplierName,
+          items: [],
+          totalPtr: 0
+        });
+      }
+      const grp = groups.get(item.supplierId)!;
+      grp.items.push({ item, orderQty: qty });
+      grp.totalPtr += +(item.ptr * qty).toFixed(2);
+    }
+
+    return Array.from(groups.values());
+  });
+
+  b2bCartTotalCount = computed(() => {
+    return Object.values(this.b2bCart()).filter(q => q > 0).length;
+  });
 
   // Formal Purchase Order (PO) State
   showPoModal = signal<boolean>(false);
@@ -139,7 +190,7 @@ export class ReorderDashboardComponent {
         drugLicenseNo: this.supplierForm.drugLicenseNo.trim(),
         address: this.supplierForm.address.trim()
       });
-      this.showToast(`✓ Updated dealer '${this.supplierForm.name}'!`);
+      this.showToast(`âœ“ Updated dealer '${this.supplierForm.name}'!`);
     } else {
       this.reorderService.addSupplier({
         name: this.supplierForm.name.trim(),
@@ -151,7 +202,7 @@ export class ReorderDashboardComponent {
         drugLicenseNo: this.supplierForm.drugLicenseNo.trim(),
         address: this.supplierForm.address.trim()
       });
-      this.showToast(`✓ Added new dealer '${this.supplierForm.name}'!`);
+      this.showToast(`âœ“ Added new dealer '${this.supplierForm.name}'!`);
     }
 
     this.startNewSupplier();
@@ -160,7 +211,7 @@ export class ReorderDashboardComponent {
   deleteSupplier(id: string): void {
     if (confirm('Are you sure you want to remove this dealer?')) {
       this.reorderService.deleteSupplier(id);
-      this.showToast('✓ Dealer removed successfully');
+      this.showToast('âœ“ Dealer removed successfully');
       if (this.supplierForm.id === id) {
         this.startNewSupplier();
       }
@@ -181,7 +232,7 @@ export class ReorderDashboardComponent {
 
   approveItem(medId: string): void {
     this.reorderService.approveSingleReorder(medId);
-    this.showToast('✓ Order authorized by Owner!');
+    this.showToast('âœ“ Order authorized by Owner!');
   }
 
   revokeItem(medId: string): void {
@@ -190,19 +241,19 @@ export class ReorderDashboardComponent {
 
   approveAll(): void {
     this.reorderService.approveAllReorders();
-    this.showToast('✓ All pending stock orders approved by Owner!');
+    this.showToast('âœ“ All pending stock orders approved by Owner!');
   }
 
   dispatchWhatsApp(item: ReorderItem): void {
     const url = this.reorderService.generateWhatsAppUrl(item);
     window.open(url, '_blank');
-    this.showToast(`📱 Opening WhatsApp chat for ${item.medicineName}...`);
+    this.showToast(`ðŸ“± Opening WhatsApp chat for ${item.medicineName}...`);
   }
 
   dispatchEmail(item: ReorderItem): void {
     const url = this.reorderService.generateEmailUrl(item);
     window.location.href = url;
-    this.showToast(`✉️ Opening mail client for ${item.medicineName}...`);
+    this.showToast(`âœ‰ï¸ Opening mail client for ${item.medicineName}...`);
   }
 
   dispatchBulkWhatsApp(): void {
@@ -216,12 +267,12 @@ export class ReorderDashboardComponent {
 
     const url = this.reorderService.generateBulkWhatsAppUrl(supId);
     window.open(url, '_blank');
-    this.showToast(`📱 Opening Bulk WhatsApp Order for ${approvedForSupplier.length} items...`);
+    this.showToast(`ðŸ“± Opening Bulk WhatsApp Order for ${approvedForSupplier.length} items...`);
   }
 
   markReceived(item: ReorderItem): void {
     this.reorderService.markAsReceived(item.medicineId, item.customQty);
-    this.showToast(`✓ Received and restocked ${item.customQty} packs of ${item.medicineName}!`);
+    this.showToast(`âœ“ Received and restocked ${item.customQty} packs of ${item.medicineName}!`);
   }
 
   private showToast(msg: string): void {
@@ -229,5 +280,87 @@ export class ReorderDashboardComponent {
     setTimeout(() => {
       this.toastMessage.set(null);
     }, 4000);
+  }
+
+  onWholesalerCsvSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input?.files?.[0];
+    if (!file) return;
+
+    const targetSupId = this.uploadWholesalerId() || this.suppliers()[0]?.id || '';
+    if (!targetSupId) {
+      alert('Please add at least one Dealer/Wholesaler under "Manage Dealers & Contacts" first.');
+      input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      const result = this.reorderService.importWholesalerStockCsv(targetSupId, text);
+      if (result.error) {
+        alert(result.error);
+      } else {
+        this.showToast(`âœ“ Imported ${result.importedCount} medicines from ${file.name}!`);
+      }
+      input.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  downloadSampleAmruthCsv(): void {
+    const sample = [
+      'Medicine Name,Company,Batch,Expiry,Stock Qty,PTR,MRP,Scheme',
+      'Dolo 650mg Tab,Micro Labs,DL65-22,2027-08,140,26.50,33.60,10+1',
+      'Azithral 500mg Tab,Alembic,AZ-901,2027-05,65,94.00,119.00,5+1',
+      'Pan-D Cap,Alkem,PD-412,2027-11,220,148.00,199.00,10+2',
+      'Telma 40mg Tab,Glenmark,TLM-78,2027-09,85,168.00,220.00,'
+    ].join('\n');
+
+    const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'amruth-wholesaler-stock-sample.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  updateB2bCartQty(itemId: string, qty: number): void {
+    const cleanQty = Math.max(0, Math.floor(Number(qty) || 0));
+    const next = { ...this.b2bCart() };
+    if (cleanQty === 0) {
+      delete next[itemId];
+    } else {
+      next[itemId] = cleanQty;
+    }
+    this.b2bCart.set(next);
+  }
+
+  sendB2bWhatsAppOrder(supplierId: string): void {
+    const group = this.b2bCartGrouped().find(g => g.supplierId === supplierId);
+    if (!group || group.items.length === 0) return;
+
+    const url = this.reorderService.generateWholesalerOrderWhatsAppUrl(
+      group.items,
+      supplierId,
+      this.storeName()
+    );
+    window.open(url, '_blank', 'noopener,noreferrer');
+    this.showToast(`ðŸ’¬ Opening WhatsApp B2B order for ${group.supplierName} (${group.items.length} items)...`);
+  }
+
+  clearB2bCart(): void {
+    this.b2bCart.set({});
+  }
+
+  clearSupplierCatalog(): void {
+    const supId = this.selectedWholesalerFilter();
+    const label = supId === 'ALL' ? 'ALL wholesalers' : 'the selected wholesaler';
+    if (confirm(`Clear uploaded stock list for ${label}?`)) {
+      this.reorderService.clearWholesalerStock(supId === 'ALL' ? undefined : supId);
+      this.b2bCart.set({});
+      this.showToast('âœ“ Wholesaler stock list cleared.');
+    }
   }
 }

@@ -6,6 +6,9 @@
       <h1 class="page-title">Medicine Master & Inventory Catalog</h1>
     </div>
     <div class="header-actions">
+      <button type="button" class="btn btn-secondary btn-lg" (click)="exportStockCsv()" title="Download complete live stock list as CSV">
+        <span class="icon">📋</span> Stock List CSV
+      </button>
       <button type="button" class="btn btn-secondary btn-lg" (click)="showImportModal.set(true)">
         <span class="icon">📥</span> Migrate / Import CSV
       </button>

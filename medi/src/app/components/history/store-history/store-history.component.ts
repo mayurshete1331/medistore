@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { BillingService } from '../../../core/services/billing.service';
+import { InventoryService } from '../../../core/services/inventory.service';
 import { StoreHistoryLog, StoreEventType } from '../../../core/models/store-client-history.model';
 import { Invoice } from '../../../core/models/bill.model';
 import { AddClientModalComponent } from '../../clients/add-client-modal/add-client-modal.component';
@@ -19,8 +20,10 @@ export class StoreHistoryComponent implements OnInit {
   private api = inject(ApiService);
   readonly authService = inject(AuthService);
   readonly billingService = inject(BillingService);
+  readonly inventoryService = inject(InventoryService);
 
-  readonly activeTab = signal<'SALES_REGISTER' | 'DAY_CLOSE' | 'AUDIT_LOG' | 'SCHEDULE_H1'>('SALES_REGISTER');
+  readonly activeTab = signal<'SALES_REGISTER' | 'DAY_CLOSE' | 'AUDIT_LOG' | 'SCHEDULE_H1' | 'STOCK_AND_SALES'>('SALES_REGISTER');
+  readonly stockSalesCompanySearch = signal<string>('');
 
   // Schedule H1 Register, Write-Offs & CA/GST CSV Export
   readonly scheduleH1Rows = signal<any[]>([]);
@@ -315,5 +318,84 @@ reprintInvoice(inv: Invoice): void {
 
 printDayCloseReport(): void {
   window.print();
+}
+
+readonly companyStockSalesRows = computed(() => {
+  const q = this.stockSalesCompanySearch().trim().toLowerCase();
+  const meds = this.inventoryService.medicines();
+  const invs = this.billingService.invoices();
+
+  const map = new Map<string, {
+    company: string;
+    skuCount: number;
+    closingPacks: number;
+    soldQty: number;
+    salesValue: number;
+    closingPtrValue: number;
+    closingMrpValue: number;
+  }>();
+
+  const getOrCreate = (companyRaw: string) => {
+    const company = (companyRaw || 'General / Other').trim() || 'General / Other';
+    const key = company.toLowerCase();
+    if (!map.has(key)) {
+      map.set(key, {
+        company,
+        skuCount: 0,
+        closingPacks: 0,
+        soldQty: 0,
+        salesValue: 0,
+        closingPtrValue: 0,
+        closingMrpValue: 0
+      });
+    }
+    return map.get(key)!;
+  };
+
+  for (const med of meds) {
+    const row = getOrCreate(med.manufacturer);
+    row.skuCount += 1;
+    row.closingPacks += med.totalStockPacks || 0;
+    for (const b of (med.batches || [])) {
+      const packs = b.stockPacks || 0;
+      row.closingPtrValue += packs * (b.purchasePrice || 0);
+      row.closingMrpValue += packs * (b.mrp || 0);
+    }
+  }
+
+  for (const inv of invs) {
+    if (inv.isReturned) continue;
+    for (const item of (inv.items || [])) {
+      const row = getOrCreate(item.medicine?.manufacturer || 'General / Other');
+      row.soldQty += (item.quantity || 0) + (item.freeQuantity || 0);
+      row.salesValue += item.total || 0;
+    }
+  }
+
+  return Array.from(map.values())
+    .map(r => ({
+      ...r,
+      salesValue: +r.salesValue.toFixed(2),
+      closingPtrValue: +r.closingPtrValue.toFixed(2),
+      closingMrpValue: +r.closingMrpValue.toFixed(2)
+    }))
+    .filter(r => !q || r.company.toLowerCase().includes(q))
+    .sort((a, b) => b.closingPtrValue - a.closingPtrValue);
+});
+
+exportStockAndSalesCsv(): void {
+  const rows = this.companyStockSalesRows();
+  const header = 'Company/Manufacturer,Products,Closing Stock (Packs),Sold Qty (Packs+Free),Sales Value (INR),Closing Value PTR (INR),Closing Value MRP (INR)';
+  const lines = rows.map(r =>
+    `"${r.company.replace(/"/g, '""')}",${r.skuCount},${r.closingPacks},${r.soldQty},${r.salesValue.toFixed(2)},${r.closingPtrValue.toFixed(2)},${r.closingMrpValue.toFixed(2)}`
+  );
+  const csv = [header, ...lines].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `stock-and-sales-statement-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 }

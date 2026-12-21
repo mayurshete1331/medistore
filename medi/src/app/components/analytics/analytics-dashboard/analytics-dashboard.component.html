@@ -198,6 +198,93 @@
 
   </div>
 
+  <!-- Charts Row 1.5: Section-Wise Visual P&L, Retail vs Wholesale, & Stock Health -->
+  <div class="charts-row" style="margin-bottom: 1.25rem;">
+    <!-- P&L Breakdown Donut -->
+    <div class="chart-card medi-card">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">🍩 P&amp;L Breakdown (Cost vs Tax vs Profit)</h2>
+          <p class="chart-subtitle">Visual split of every ₹100 earned</p>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; padding: 0.5rem 0;">
+        <div
+          [style.background]="financials().pnlConicGradient"
+          style="width: 148px; height: 148px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <div style="width: 96px; height: 96px; background: #fff; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+            <span style="font-size: 1.15rem; font-weight: 800; color: #0f172a;">{{ financials().netMarginPercent }}%</span>
+            <span style="font-size: 0.7rem; color: #64748b; font-weight: 600;">Net Margin</span>
+          </div>
+        </div>
+
+        <div style="flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.85rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #3b82f6;"></span> Cost of Goods (COGS)</span>
+            <strong class="tabular">₹{{ financials().totalCostOfGoods | number:'1.0-0' }} ({{ financials().cogsPct }}%)</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #f59e0b;"></span> GST Tax Collected</span>
+            <strong class="tabular">₹{{ financials().totalTax | number:'1.0-0' }} ({{ financials().taxPct }}%)</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="display: flex; align-items: center; gap: 6px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #10b981;"></span> Gross Profit</span>
+            <strong class="tabular text-success">₹{{ financials().grossProfit | number:'1.0-0' }} ({{ financials().profitPct }}%)</strong>
+          </div>
+
+          <div style="border-top: 1px dashed #cbd5e1; padding-top: 0.5rem; margin-top: 0.25rem; display: flex; flex-direction: column; gap: 0.35rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+              <span>🏷️ Retail P&amp;L:</span>
+              <strong class="tabular">Rev ₹{{ financials().retailRevenue | number:'1.0-0' }} • Profit ₹{{ financials().retailProfit | number:'1.0-0' }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
+              <span>🏭 Wholesale B2B P&amp;L:</span>
+              <strong class="tabular">Rev ₹{{ financials().wholesaleRevenue | number:'1.0-0' }} • Profit ₹{{ financials().wholesaleProfit | number:'1.0-0' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock Health & Expiry Visual Card -->
+    <div class="chart-card medi-card">
+      <div class="chart-header">
+        <div>
+          <h2 class="chart-title">📦 Inventory &amp; Expiry Health Monitor</h2>
+          <p class="chart-subtitle">Live stock distribution across {{ stockHealth().totalMedicines }} medicines (Val: ₹{{ stockHealth().totalInventoryValuation | number:'1.0-0' }})</p>
+        </div>
+      </div>
+
+      @if (stockHealth().totalMedicines > 0) {
+        <div style="display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: #e2e8f0; margin: 0.75rem 0 1rem;">
+          <div [style.width.%]="(stockHealth().inStockCount / stockHealth().totalMedicines) * 100" style="background: #10b981;" title="Healthy Stock"></div>
+          <div [style.width.%]="(stockHealth().lowStockCount / stockHealth().totalMedicines) * 100" style="background: #f59e0b;" title="Low Stock"></div>
+          <div [style.width.%]="(stockHealth().outOfStockCount / stockHealth().totalMedicines) * 100" style="background: #ef4444;" title="Out of Stock"></div>
+        </div>
+      }
+
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+        <div style="background: #ecfdf5; padding: 0.75rem; border-radius: 8px; border: 1px solid #a7f3d0;">
+          <div style="font-size: 0.75rem; color: #047857; font-weight: 700;">✅ Healthy Stock</div>
+          <div style="font-size: 1.25rem; font-weight: 800; color: #065f46;">{{ stockHealth().inStockCount }}</div>
+        </div>
+        <div style="background: #fffbeb; padding: 0.75rem; border-radius: 8px; border: 1px solid #fde68a;">
+          <div style="font-size: 0.75rem; color: #b45309; font-weight: 700;">⚠️ Low Stock</div>
+          <div style="font-size: 1.25rem; font-weight: 800; color: #92400e;">{{ stockHealth().lowStockCount }}</div>
+        </div>
+        <div style="background: #fef2f2; padding: 0.75rem; border-radius: 8px; border: 1px solid #fecaca;">
+          <div style="font-size: 0.75rem; color: #b91c1c; font-weight: 700;">🚫 Out of Stock</div>
+          <div style="font-size: 1.25rem; font-weight: 800; color: #991b1b;">{{ stockHealth().outOfStockCount }}</div>
+        </div>
+        <div style="background: #eff6ff; padding: 0.75rem; border-radius: 8px; border: 1px solid #bfdbfe;">
+          <div style="font-size: 0.75rem; color: #1d4ed8; font-weight: 700;">⏳ Expiring (30 Days)</div>
+          <div style="font-size: 1.25rem; font-weight: 800; color: #1e40af;">{{ stockHealth().expiringIn30Days }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Charts Row 2: Payment Splits & Stock Health -->
   <div class="charts-row-split">
     

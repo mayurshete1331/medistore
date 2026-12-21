@@ -1,6 +1,6 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { InventoryService } from './inventory.service';
-import { Supplier, ReorderItem, PurchaseOrder } from '../models/supplier.model';
+import { Supplier, ReorderItem, PurchaseOrder, WholesalerStockItem } from '../models/supplier.model';
 import { ApiService } from './api.service';
 
 @Injectable({
@@ -9,12 +9,14 @@ import { ApiService } from './api.service';
 export class ReorderService {
   private readonly SUPPLIER_STORAGE = 'medi_suppliers_v1';
   private readonly REORDER_STORAGE = 'medi_reorders_v1';
+  private readonly WHOLESALER_CATALOG_STORAGE = 'medi_wholesaler_catalog_v1';
 
   private inventoryService = inject(InventoryService);
   private api = inject(ApiService);
 
   readonly suppliers = signal<Supplier[]>(this.loadSuppliers());
   readonly customReorderOverrides = signal<Record<string, { customQty: number; supplierId: string; notes: string; approved: boolean }>>(this.loadOverrides());
+  readonly wholesalerCatalog = signal<WholesalerStockItem[]>(this.loadWholesalerCatalog());
 
   constructor() {
     this.syncSuppliersFromBackend();
@@ -352,5 +354,156 @@ Please confirm delivery timeline.
     const current = { ...this.customReorderOverrides() };
     delete current[medicineId];
     this.saveOverrides(current);
+  }
+
+  private loadWholesalerCatalog(): WholesalerStockItem[] {
+    try {
+      const saved = localStorage.getItem(this.WHOLESALER_CATALOG_STORAGE);
+      if (saved) return JSON.parse(saved);
+    } catch (e) {
+      console.warn('Failed to load wholesaler catalog', e);
+    }
+    return [];
+  }
+
+  private saveWholesalerCatalog(items: WholesalerStockItem[]): void {
+    this.wholesalerCatalog.set(items);
+    try {
+      localStorage.setItem(this.WHOLESALER_CATALOG_STORAGE, JSON.stringify(items));
+    } catch (e) {
+      console.error('Failed to save wholesaler catalog', e);
+    }
+  }
+
+  importWholesalerStockCsv(supplierId: string, csvText: string): { importedCount: number; error?: string } {
+    const supplier = this.suppliers().find(s => s.id === supplierId);
+    if (!supplier) {
+      return { importedCount: 0, error: 'Please select a valid distributor/wholesaler first.' };
+    }
+
+    const lines = csvText
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(l => l.length > 0);
+
+    if (lines.length < 2) {
+      return { importedCount: 0, error: 'CSV must contain a header row and at least one medicine row.' };
+    }
+
+    const splitCsvLine = (line: string): string[] => {
+      const cols: string[] = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          cols.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    };
+
+    const headers = splitCsvLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+    const findCol = (candidates: string[]): number =>
+      headers.findIndex(h => candidates.some(c => h.includes(c)));
+
+    const nameIdx = findCol(['medicine', 'item', 'product', 'brand', 'drug', 'name']);
+    const companyIdx = findCol(['company', 'mfg', 'maker', 'manufacturer']);
+    const batchIdx = findCol(['batch', 'lot']);
+    const expIdx = findCol(['exp', 'expiry']);
+    const qtyIdx = findCol(['qty', 'stock', 'closing', 'balance', 'avail']);
+    const ptrIdx = findCol(['ptr', 'rate', 'pts', 'price', 'net']);
+    const mrpIdx = findCol(['mrp']);
+    const schemeIdx = findCol(['scheme', 'offer', 'deal', 'free']);
+
+    if (nameIdx === -1) {
+      return { importedCount: 0, error: 'Could not find a Medicine/Item Name column in the CSV header.' };
+    }
+
+    const nowIso = new Date().toISOString();
+    const parsedItems: WholesalerStockItem[] = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const cols = splitCsvLine(lines[i]);
+      const medName = (cols[nameIdx] || '').trim();
+      if (!medName) continue;
+
+      const qtyVal = qtyIdx >= 0 ? parseFloat((cols[qtyIdx] || '0').replace(/[^0-9.-]/g, '')) : 0;
+      const ptrVal = ptrIdx >= 0 ? parseFloat((cols[ptrIdx] || '0').replace(/[^0-9.-]/g, '')) : 0;
+      const mrpVal = mrpIdx >= 0 ? parseFloat((cols[mrpIdx] || '0').replace(/[^0-9.-]/g, '')) : 0;
+
+      parsedItems.push({
+        id: `ws-${supplier.id}-${i}-${Date.now()}`,
+        supplierId: supplier.id,
+        supplierName: supplier.name,
+        supplierWhatsapp: supplier.whatsappNumber || supplier.phone || '',
+        medicineName: medName,
+        company: companyIdx >= 0 ? (cols[companyIdx] || '').trim() : '',
+        batch: batchIdx >= 0 ? (cols[batchIdx] || '').trim() : '',
+        expiry: expIdx >= 0 ? (cols[expIdx] || '').trim() : '',
+        availableQty: isNaN(qtyVal) ? 0 : Math.max(0, Math.round(qtyVal)),
+        ptr: isNaN(ptrVal) ? 0 : +ptrVal.toFixed(2),
+        mrp: isNaN(mrpVal) ? 0 : +mrpVal.toFixed(2),
+        scheme: schemeIdx >= 0 ? (cols[schemeIdx] || '').trim() : '',
+        updatedAt: nowIso
+      });
+    }
+
+    const otherSuppliers = this.wholesalerCatalog().filter(item => item.supplierId !== supplier.id);
+    this.saveWholesalerCatalog([...otherSuppliers, ...parsedItems]);
+
+    return { importedCount: parsedItems.length };
+  }
+
+  clearWholesalerStock(supplierId?: string): void {
+    if (!supplierId) {
+      this.saveWholesalerCatalog([]);
+    } else {
+      this.saveWholesalerCatalog(this.wholesalerCatalog().filter(i => i.supplierId !== supplierId));
+    }
+  }
+
+  generateWholesalerOrderWhatsAppUrl(
+    items: { item: WholesalerStockItem; orderQty: number }[],
+    supplierId: string,
+    storeName: string
+  ): string {
+    const supplier = this.suppliers().find(s => s.id === supplierId);
+    const rawDigits = (supplier?.whatsappNumber || supplier?.phone || '').replace(/\D/g, '');
+    let phone = '';
+    if (rawDigits.length === 10) {
+      phone = `91${rawDigits}`;
+    } else if (rawDigits.length >= 10) {
+      phone = rawDigits;
+    }
+
+    let estTotal = 0;
+    const itemLines = items.map((entry, idx) => {
+      const lineTotal = entry.item.ptr > 0 ? +(entry.item.ptr * entry.orderQty).toFixed(2) : 0;
+      estTotal += lineTotal;
+      const schemeTxt = entry.item.scheme ? ` [Scheme: ${entry.item.scheme}]` : '';
+      const rateTxt = entry.item.ptr > 0 ? ` @ ₹${entry.item.ptr}` : '';
+      return `${idx + 1}. *${entry.item.medicineName}*${schemeTxt}\n   Qty: *${entry.orderQty}*${rateTxt}`;
+    });
+
+    const lines = [
+      `*📦 B2B STOCK ORDER — ${storeName}*`,
+      `To: ${supplier?.name || 'Wholesaler'}`,
+      '--------------------------------',
+      ...itemLines,
+      '--------------------------------',
+      estTotal > 0 ? `*Est. Order Value (PTR):* ₹${estTotal.toFixed(2)}` : '',
+      `Date: ${new Date().toLocaleDateString('en-IN')}`,
+      'Please confirm stock & dispatch.'
+    ].filter(l => l !== '');
+
+    const text = encodeURIComponent(lines.join('\n'));
+    return phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
   }
 }

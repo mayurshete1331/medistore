@@ -9,6 +9,7 @@ export interface CartItem {
   selectedBatch: Batch;
   saleType: SaleUnitType;
   quantity: number;          // number of packs OR number of loose tablets
+  freeQuantity?: number;     // B2B wholesale scheme free qty (e.g. 10+1)
   unitPrice: number;         // effective price per selected unit (pack price or loose unit price)
   mrp: number;               // MRP for reference
   costPrice: number;         // Purchase price per unit for profit calculation
@@ -31,6 +32,8 @@ export interface CustomerInfo {
   patientAge?: number;
   notes?: string;
   khataBalance?: number;
+  gstin?: string;
+  dlNumber?: string;
 }
 
 export interface Invoice {
@@ -58,6 +61,7 @@ export interface Invoice {
   returnTimestamp?: string;
   creditNoteNumber?: string;
   printFormat?: 'A4' | 'THERMAL_80MM';
+  billingMode?: 'RETAIL' | 'WHOLESALE';
 }
 
 export interface ReturnItemDto {
