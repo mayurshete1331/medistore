@@ -118,37 +118,6 @@ export class StoreHistoryComponent implements OnInit {
     });
   }
 
-  loadAuditRegisters(): void {
-    this.isLoadingAudit.set(true);
-    const storeId = this.currentStore?.id || this.currentUser?.storeId || 1;
-    this.api.getScheduleH1Register(undefined, undefined, true).subscribe({
-      next: rows => {
-        this.scheduleH1Rows.set(rows || []);
-        this.isLoadingAudit.set(false);
-      },
-      error: () => this.isLoadingAudit.set(false)
-    });
-    this.api.getWriteOffs(storeId).subscribe({
-      next: rows => this.writeOffRows.set(rows || []),
-      error: () => { }
-    });
-  }
-
-  downloadCsv(type: 'SALES' | 'H1' | 'WRITEOFF'): void {
-    this.api.exportAuditCsv(type).subscribe({
-      next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = type === 'H1' ? 'schedule-h1-register.csv' : type === 'WRITEOFF' ? 'expiry-writeoff-log.csv' : 'gst-sales-register.csv';
-        a.click();
-        URL.revokeObjectURL(url);
-      },
-      error: () => alert('Could not export CSV. Please check backend connection.')
-    });
-  }
-}
-
 loadHistory(): void {
   const storeId = this.currentStore?.id || '1';
   this.isLoading.set(true);
@@ -239,37 +208,6 @@ submitNote(): void {
       this.isSubmittingNote.set(false);
       this.closeNoteModal();
       this.loadHistory();
-    }
-
-  loadAuditRegisters(): void {
-      this.isLoadingAudit.set(true);
-      const storeId = this.currentStore?.id || this.currentUser?.storeId || 1;
-      this.api.getScheduleH1Register(undefined, undefined, true).subscribe({
-        next: rows => {
-          this.scheduleH1Rows.set(rows || []);
-          this.isLoadingAudit.set(false);
-        },
-        error: () => this.isLoadingAudit.set(false)
-      });
-      this.api.getWriteOffs(storeId).subscribe({
-        next: rows => this.writeOffRows.set(rows || []),
-        error: () => { }
-      });
-    }
-
-  downloadCsv(type: 'SALES' | 'H1' | 'WRITEOFF'): void {
-      this.api.exportAuditCsv(type).subscribe({
-        next: (blob) => {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = type === 'H1' ? 'schedule-h1-register.csv' : type === 'WRITEOFF' ? 'expiry-writeoff-log.csv' : 'gst-sales-register.csv';
-          a.click();
-          URL.revokeObjectURL(url);
-        },
-        error: () => alert('Could not export CSV. Please check backend connection.')
-      });
-    }
   },
     error: (err) => {
       console.error('Failed to save store note', err);
@@ -285,37 +223,6 @@ openAddClientModal(): void {
 onClientAdded(): void {
   this.loadHistory();
 }
-
-loadAuditRegisters(): void {
-  this.isLoadingAudit.set(true);
-  const storeId = this.currentStore?.id || this.currentUser?.storeId || 1;
-  this.api.getScheduleH1Register(undefined, undefined, true).subscribe({
-    next: rows => {
-      this.scheduleH1Rows.set(rows || []);
-      this.isLoadingAudit.set(false);
-    },
-    error: () => this.isLoadingAudit.set(false)
-  });
-  this.api.getWriteOffs(storeId).subscribe({
-    next: rows => this.writeOffRows.set(rows || []),
-    error: () => { }
-  });
-}
-
-downloadCsv(type: 'SALES' | 'H1' | 'WRITEOFF'): void {
-  this.api.exportAuditCsv(type).subscribe({
-    next: (blob) => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = type === 'H1' ? 'schedule-h1-register.csv' : type === 'WRITEOFF' ? 'expiry-writeoff-log.csv' : 'gst-sales-register.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    },
-    error: () => alert('Could not export CSV. Please check backend connection.')
-  });
-}
-  }
 
   // ==========================================
   // Sales Invoices Register Computations
