@@ -10,10 +10,10 @@ import { AddClientModalComponent } from '../../clients/add-client-modal/add-clie
 import { InvoiceModalComponent } from '../../billing/invoice-modal/invoice-modal.component';
 
 @Component({
-    selector: 'app-store-history',
-    imports: [CommonModule, FormsModule, DatePipe, AddClientModalComponent, InvoiceModalComponent],
-    templateUrl: './store-history.component.html',
-    styleUrls: ['./store-history.component.scss']
+  selector: 'app-store-history',
+  imports: [CommonModule, FormsModule, DatePipe, AddClientModalComponent, InvoiceModalComponent],
+  templateUrl: './store-history.component.html',
+  styleUrls: ['./store-history.component.scss']
 })
 export class StoreHistoryComponent implements OnInit {
   private api = inject(ApiService);
@@ -100,7 +100,7 @@ export class StoreHistoryComponent implements OnInit {
     });
     this.api.getWriteOffs(storeId).subscribe({
       next: rows => this.writeOffRows.set(rows || []),
-      error: () => {}
+      error: () => { }
     });
   }
 
@@ -130,7 +130,7 @@ export class StoreHistoryComponent implements OnInit {
     });
     this.api.getWriteOffs(storeId).subscribe({
       next: rows => this.writeOffRows.set(rows || []),
-      error: () => {}
+      error: () => { }
     });
   }
 
@@ -147,266 +147,266 @@ export class StoreHistoryComponent implements OnInit {
       error: () => alert('Could not export CSV. Please check backend connection.')
     });
   }
-  }
+}
 
-  loadHistory(): void {
-    const storeId = this.currentStore?.id || '1';
-    this.isLoading.set(true);
+loadHistory(): void {
+  const storeId = this.currentStore?.id || '1';
+  this.isLoading.set(true);
 
-    this.api.getStoreHistory(storeId).subscribe({
-      next: (logs) => {
-        this.historyLogs.set(logs || []);
-        this.isLoading.set(false);
-      },
-      error: (err) => {
-        console.error('Failed to load store history', err);
-        this.isLoading.set(false);
-      }
-    });
-  }
-
-  setFilter(filter: string): void {
-    this.selectedFilter.set(filter);
-  }
-
-  getEventBadgeClass(type: StoreEventType): string {
-    switch (type) {
-      case 'SALE_BILLING': return 'badge-sale';
-      case 'CUSTOMER_ADDED': return 'badge-customer';
-      case 'DOCTOR_ADDED': return 'badge-doctor';
-      case 'ORDER_RECEIVED':
-      case 'ORDER_STATUS': return 'badge-order';
-      case 'INVENTORY_CHANGE': return 'badge-inventory';
-      case 'PURCHASE_REORDER': return 'badge-reorder';
-      case 'MANUAL_NOTE': return 'badge-note';
-      default: return 'badge-default';
+  this.api.getStoreHistory(storeId).subscribe({
+    next: (logs) => {
+      this.historyLogs.set(logs || []);
+      this.isLoading.set(false);
+    },
+    error: (err) => {
+      console.error('Failed to load store history', err);
+      this.isLoading.set(false);
     }
-  }
+  });
+}
 
-  getEventIcon(type: StoreEventType): string {
-    switch (type) {
-      case 'SALE_BILLING': return '💳';
-      case 'CUSTOMER_ADDED': return '👤';
-      case 'DOCTOR_ADDED': return '🩺';
-      case 'ORDER_RECEIVED': return '📥';
-      case 'ORDER_STATUS': return '📦';
-      case 'INVENTORY_CHANGE': return '📊';
-      case 'PURCHASE_REORDER': return '🛒';
-      case 'MANUAL_NOTE': return '📝';
-      default: return '📌';
+setFilter(filter: string): void {
+  this.selectedFilter.set(filter);
+}
+
+getEventBadgeClass(type: StoreEventType): string {
+  switch (type) {
+    case 'SALE_BILLING': return 'badge-sale';
+    case 'CUSTOMER_ADDED': return 'badge-customer';
+    case 'DOCTOR_ADDED': return 'badge-doctor';
+    case 'ORDER_RECEIVED':
+    case 'ORDER_STATUS': return 'badge-order';
+    case 'INVENTORY_CHANGE': return 'badge-inventory';
+    case 'PURCHASE_REORDER': return 'badge-reorder';
+    case 'MANUAL_NOTE': return 'badge-note';
+    default: return 'badge-default';
+  }
+}
+
+getEventIcon(type: StoreEventType): string {
+  switch (type) {
+    case 'SALE_BILLING': return '💳';
+    case 'CUSTOMER_ADDED': return '👤';
+    case 'DOCTOR_ADDED': return '🩺';
+    case 'ORDER_RECEIVED': return '📥';
+    case 'ORDER_STATUS': return '📦';
+    case 'INVENTORY_CHANGE': return '📊';
+    case 'PURCHASE_REORDER': return '🛒';
+    case 'MANUAL_NOTE': return '📝';
+    default: return '📌';
+  }
+}
+
+getEventLabel(type: StoreEventType): string {
+  switch (type) {
+    case 'SALE_BILLING': return 'Sale Counter Bill';
+    case 'CUSTOMER_ADDED': return 'Customer Registered';
+    case 'DOCTOR_ADDED': return 'Doctor Registered';
+    case 'ORDER_RECEIVED': return 'Order Inward';
+    case 'ORDER_STATUS': return 'Order Status';
+    case 'INVENTORY_CHANGE': return 'Stock Adjustment';
+    case 'PURCHASE_REORDER': return 'Purchase Reorder';
+    case 'MANUAL_NOTE': return 'Store Note';
+    default: return 'Store Activity';
+  }
+}
+
+openNoteModal(): void {
+  this.noteTitle.set('');
+  this.noteDescription.set('');
+  this.showNoteModal.set(true);
+}
+
+closeNoteModal(): void {
+  this.showNoteModal.set(false);
+}
+
+submitNote(): void {
+  if(!this.noteTitle().trim() || !this.noteDescription().trim()) return;
+
+  const storeId = this.currentStore?.id || '1';
+  this.isSubmittingNote.set(true);
+
+  const payload = {
+    title: this.noteTitle().trim(),
+    description: this.noteDescription().trim(),
+    performedBy: this.currentUser?.name || 'Store Owner',
+    eventType: 'MANUAL_NOTE'
+  };
+
+  this.api.addStoreHistoryNote(storeId, payload).subscribe({
+    next: () => {
+      this.isSubmittingNote.set(false);
+      this.closeNoteModal();
+      this.loadHistory();
     }
-  }
-
-  getEventLabel(type: StoreEventType): string {
-    switch (type) {
-      case 'SALE_BILLING': return 'Sale Counter Bill';
-      case 'CUSTOMER_ADDED': return 'Customer Registered';
-      case 'DOCTOR_ADDED': return 'Doctor Registered';
-      case 'ORDER_RECEIVED': return 'Order Inward';
-      case 'ORDER_STATUS': return 'Order Status';
-      case 'INVENTORY_CHANGE': return 'Stock Adjustment';
-      case 'PURCHASE_REORDER': return 'Purchase Reorder';
-      case 'MANUAL_NOTE': return 'Store Note';
-      default: return 'Store Activity';
-    }
-  }
-
-  openNoteModal(): void {
-    this.noteTitle.set('');
-    this.noteDescription.set('');
-    this.showNoteModal.set(true);
-  }
-
-  closeNoteModal(): void {
-    this.showNoteModal.set(false);
-  }
-
-  submitNote(): void {
-    if (!this.noteTitle().trim() || !this.noteDescription().trim()) return;
-
-    const storeId = this.currentStore?.id || '1';
-    this.isSubmittingNote.set(true);
-
-    const payload = {
-      title: this.noteTitle().trim(),
-      description: this.noteDescription().trim(),
-      performedBy: this.currentUser?.name || 'Store Owner',
-      eventType: 'MANUAL_NOTE'
-    };
-
-    this.api.addStoreHistoryNote(storeId, payload).subscribe({
-      next: () => {
-        this.isSubmittingNote.set(false);
-        this.closeNoteModal();
-        this.loadHistory();
-  }
 
   loadAuditRegisters(): void {
-    this.isLoadingAudit.set(true);
-    const storeId = this.currentStore?.id || this.currentUser?.storeId || 1;
-    this.api.getScheduleH1Register(undefined, undefined, true).subscribe({
-      next: rows => {
-        this.scheduleH1Rows.set(rows || []);
-        this.isLoadingAudit.set(false);
-      },
-      error: () => this.isLoadingAudit.set(false)
-    });
-    this.api.getWriteOffs(storeId).subscribe({
-      next: rows => this.writeOffRows.set(rows || []),
-      error: () => {}
-    });
-  }
+      this.isLoadingAudit.set(true);
+      const storeId = this.currentStore?.id || this.currentUser?.storeId || 1;
+      this.api.getScheduleH1Register(undefined, undefined, true).subscribe({
+        next: rows => {
+          this.scheduleH1Rows.set(rows || []);
+          this.isLoadingAudit.set(false);
+        },
+        error: () => this.isLoadingAudit.set(false)
+      });
+      this.api.getWriteOffs(storeId).subscribe({
+        next: rows => this.writeOffRows.set(rows || []),
+        error: () => { }
+      });
+    }
 
   downloadCsv(type: 'SALES' | 'H1' | 'WRITEOFF'): void {
-    this.api.exportAuditCsv(type).subscribe({
-      next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = type === 'H1' ? 'schedule-h1-register.csv' : type === 'WRITEOFF' ? 'expiry-writeoff-log.csv' : 'gst-sales-register.csv';
-        a.click();
-        URL.revokeObjectURL(url);
-      },
-      error: () => alert('Could not export CSV. Please check backend connection.')
-    });
-  }
-      },
-      error: (err) => {
-        console.error('Failed to save store note', err);
-        this.isSubmittingNote.set(false);
-      }
-    });
-  }
-
-  openAddClientModal(): void {
-    this.showAddClientModal.set(true);
-  }
-
-  onClientAdded(): void {
-    this.loadHistory();
-  }
-
-  loadAuditRegisters(): void {
-    this.isLoadingAudit.set(true);
-    const storeId = this.currentStore?.id || this.currentUser?.storeId || 1;
-    this.api.getScheduleH1Register(undefined, undefined, true).subscribe({
-      next: rows => {
-        this.scheduleH1Rows.set(rows || []);
-        this.isLoadingAudit.set(false);
-      },
-      error: () => this.isLoadingAudit.set(false)
-    });
-    this.api.getWriteOffs(storeId).subscribe({
-      next: rows => this.writeOffRows.set(rows || []),
-      error: () => {}
+      this.api.exportAuditCsv(type).subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = type === 'H1' ? 'schedule-h1-register.csv' : type === 'WRITEOFF' ? 'expiry-writeoff-log.csv' : 'gst-sales-register.csv';
+          a.click();
+          URL.revokeObjectURL(url);
+        },
+        error: () => alert('Could not export CSV. Please check backend connection.')
+      });
+    }
+  },
+    error: (err) => {
+      console.error('Failed to save store note', err);
+      this.isSubmittingNote.set(false);
+    }
     });
   }
 
-  downloadCsv(type: 'SALES' | 'H1' | 'WRITEOFF'): void {
-    this.api.exportAuditCsv(type).subscribe({
-      next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = type === 'H1' ? 'schedule-h1-register.csv' : type === 'WRITEOFF' ? 'expiry-writeoff-log.csv' : 'gst-sales-register.csv';
-        a.click();
-        URL.revokeObjectURL(url);
-      },
-      error: () => alert('Could not export CSV. Please check backend connection.')
-    });
-  }
+openAddClientModal(): void {
+  this.showAddClientModal.set(true);
+}
+
+onClientAdded(): void {
+  this.loadHistory();
+}
+
+loadAuditRegisters(): void {
+  this.isLoadingAudit.set(true);
+  const storeId = this.currentStore?.id || this.currentUser?.storeId || 1;
+  this.api.getScheduleH1Register(undefined, undefined, true).subscribe({
+    next: rows => {
+      this.scheduleH1Rows.set(rows || []);
+      this.isLoadingAudit.set(false);
+    },
+    error: () => this.isLoadingAudit.set(false)
+  });
+  this.api.getWriteOffs(storeId).subscribe({
+    next: rows => this.writeOffRows.set(rows || []),
+    error: () => { }
+  });
+}
+
+downloadCsv(type: 'SALES' | 'H1' | 'WRITEOFF'): void {
+  this.api.exportAuditCsv(type).subscribe({
+    next: (blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = type === 'H1' ? 'schedule-h1-register.csv' : type === 'WRITEOFF' ? 'expiry-writeoff-log.csv' : 'gst-sales-register.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+    error: () => alert('Could not export CSV. Please check backend connection.')
+  });
+}
   }
 
   // ==========================================
   // Sales Invoices Register Computations
   // ==========================================
   readonly filteredInvoices = computed(() => {
-    let list = this.billingService.invoices();
-    const dateFilter = this.invoiceDateFilter();
-    const search = this.invoiceSearchTerm().trim().toLowerCase();
-    const now = new Date();
-    const todayStr = now.toISOString().split('T')[0];
+  let list = this.billingService.invoices();
+  const dateFilter = this.invoiceDateFilter();
+  const search = this.invoiceSearchTerm().trim().toLowerCase();
+  const now = new Date();
+  const todayStr = now.toISOString().split('T')[0];
 
-    const yesterday = new Date(now);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yestStr = yesterday.toISOString().split('T')[0];
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yestStr = yesterday.toISOString().split('T')[0];
 
-    const thisMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const thisMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-    if (dateFilter === 'TODAY') {
-      list = list.filter(i => (i.timestamp || '').startsWith(todayStr));
-    } else if (dateFilter === 'YESTERDAY') {
-      list = list.filter(i => (i.timestamp || '').startsWith(yestStr));
-    } else if (dateFilter === 'THIS_MONTH') {
-      list = list.filter(i => (i.timestamp || '').startsWith(thisMonthStr));
-    }
+  if (dateFilter === 'TODAY') {
+    list = list.filter(i => (i.timestamp || '').startsWith(todayStr));
+  } else if (dateFilter === 'YESTERDAY') {
+    list = list.filter(i => (i.timestamp || '').startsWith(yestStr));
+  } else if (dateFilter === 'THIS_MONTH') {
+    list = list.filter(i => (i.timestamp || '').startsWith(thisMonthStr));
+  }
 
-    if (search) {
-      list = list.filter(i =>
-        (i.invoiceNumber && i.invoiceNumber.toLowerCase().includes(search)) ||
-        (i.customer?.name && i.customer.name.toLowerCase().includes(search)) ||
-        (i.customer?.phone && i.customer.phone.toLowerCase().includes(search)) ||
-        (i.customer?.doctorName && i.customer.doctorName.toLowerCase().includes(search))
-      );
-    }
+  if (search) {
+    list = list.filter(i =>
+      (i.invoiceNumber && i.invoiceNumber.toLowerCase().includes(search)) ||
+      (i.customer?.name && i.customer.name.toLowerCase().includes(search)) ||
+      (i.customer?.phone && i.customer.phone.toLowerCase().includes(search)) ||
+      (i.customer?.doctorName && i.customer.doctorName.toLowerCase().includes(search))
+    );
+  }
 
-    return list;
-  });
+  return list;
+});
 
   readonly filteredTotal = computed(() => {
-    return this.filteredInvoices().reduce((s, i) => s + (i.grandTotal || 0), 0);
-  });
+  return this.filteredInvoices().reduce((s, i) => s + (i.grandTotal || 0), 0);
+});
 
   // ==========================================
   // Day-Close (Z-Report) Computations
   // ==========================================
   readonly dayCloseTally = computed(() => {
-    const targetDate = this.dayCloseDate();
-    const dayInvoices = this.billingService.invoices().filter(i => (i.timestamp || '').startsWith(targetDate));
+  const targetDate = this.dayCloseDate();
+  const dayInvoices = this.billingService.invoices().filter(i => (i.timestamp || '').startsWith(targetDate));
 
-    let cashSales = 0;
-    let upiSales = 0;
-    let khataCredit = 0;
-    let totalTax = 0;
-    let totalRefunds = 0;
-    let totalGrossProfit = 0;
-    let scheduleHCount = 0;
+  let cashSales = 0;
+  let upiSales = 0;
+  let khataCredit = 0;
+  let totalTax = 0;
+  let totalRefunds = 0;
+  let totalGrossProfit = 0;
+  let scheduleHCount = 0;
 
-    for (const inv of dayInvoices) {
-      const gTotal = inv.grandTotal || 0;
-      totalTax += inv.totalTax || 0;
-      totalGrossProfit += inv.grossProfit || 0;
-      if (inv.hasScheduleH) scheduleHCount++;
-      if (inv.isReturned) totalRefunds += inv.returnAmount || 0;
+  for (const inv of dayInvoices) {
+    const gTotal = inv.grandTotal || 0;
+    totalTax += inv.totalTax || 0;
+    totalGrossProfit += inv.grossProfit || 0;
+    if (inv.hasScheduleH) scheduleHCount++;
+    if (inv.isReturned) totalRefunds += inv.returnAmount || 0;
 
-      if (inv.paymentMode === 'CASH') cashSales += gTotal;
-      else if (inv.paymentMode === 'UPI') upiSales += gTotal;
-      else if (inv.paymentMode === 'KHATA') khataCredit += gTotal;
-      else cashSales += gTotal;
-    }
-
-    const totalRevenue = cashSales + upiSales + khataCredit;
-    const netCashInDrawer = +(cashSales - totalRefunds).toFixed(2);
-
-    return {
-      billCount: dayInvoices.length,
-      totalRevenue: +totalRevenue.toFixed(2),
-      cashSales: +cashSales.toFixed(2),
-      upiSales: +upiSales.toFixed(2),
-      khataCredit: +khataCredit.toFixed(2),
-      totalTax: +totalTax.toFixed(2),
-      totalRefunds: +totalRefunds.toFixed(2),
-      netCashInDrawer,
-      totalGrossProfit: +totalGrossProfit.toFixed(2),
-      scheduleHCount
-    };
-  });
-
-  reprintInvoice(inv: Invoice): void {
-    this.activeReprintInvoice.set(inv);
+    if (inv.paymentMode === 'CASH') cashSales += gTotal;
+    else if (inv.paymentMode === 'UPI') upiSales += gTotal;
+    else if (inv.paymentMode === 'KHATA') khataCredit += gTotal;
+    else cashSales += gTotal;
   }
 
-  printDayCloseReport(): void {
-    window.print();
-  }
+  const totalRevenue = cashSales + upiSales + khataCredit;
+  const netCashInDrawer = +(cashSales - totalRefunds).toFixed(2);
+
+  return {
+    billCount: dayInvoices.length,
+    totalRevenue: +totalRevenue.toFixed(2),
+    cashSales: +cashSales.toFixed(2),
+    upiSales: +upiSales.toFixed(2),
+    khataCredit: +khataCredit.toFixed(2),
+    totalTax: +totalTax.toFixed(2),
+    totalRefunds: +totalRefunds.toFixed(2),
+    netCashInDrawer,
+    totalGrossProfit: +totalGrossProfit.toFixed(2),
+    scheduleHCount
+  };
+});
+
+reprintInvoice(inv: Invoice): void {
+  this.activeReprintInvoice.set(inv);
+}
+
+printDayCloseReport(): void {
+  window.print();
+}
 }
