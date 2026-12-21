@@ -247,9 +247,18 @@
                         class="btn-toggle-doc"
                         [class.active]="showDoctorFields()"
                         (click)="showDoctorFields.set(!showDoctorFields())">
-                        🩺 {{ showDoctorFields() ? 'Hide Doctor' : '+ Doctor (Rx)' }}
+                        🩺 {{ showDoctorFields() ? 'Hide Rx' : '+ Doctor / Rx' }}
                       </button>
                     }
+                    <input #rxPhotoInput type="file" accept="image/*" capture="environment" (change)="onRxPhotoSelected($event)" hidden />
+                    <button
+                      type="button"
+                      class="btn-toggle-doc"
+                      [class.active]="!!prescriptionPhoto()"
+                      (click)="rxPhotoInput.click()"
+                      title="Attach Prescription Photo">
+                      📷 {{ prescriptionPhoto() ? 'Rx Photo ✓' : 'Rx Photo' }}
+                    </button>
 
                     <!-- Alert if counter phone already registered to someone else -->
                     @if (duplicateCounterCustomer(); as dup) {
@@ -445,8 +454,8 @@
                             <div class="doc-regulatory-bar animate-fade-in" [class.schedule-h-active]="hasScheduleH()">
                               @if (hasScheduleH()) {
                                 <div class="reg-tag">
-                                  <span class="badge badge-schedule-h">⚠️ Schedule H/H1 Regulatory Mandate</span>
-                                  <span class="reg-subtext">RMP Doctor details required by law</span>
+                                  <span class="badge badge-schedule-h">ℹ️ Schedule H/H1 Item (Optional Rx Details)</span>
+                                  <span class="reg-subtext">Doctor &amp; Patient details are optional</span>
                                 </div>
                               }
                               <div class="doc-inputs-row">
@@ -459,25 +468,37 @@
                                     type="text"
                                     [ngModel]="doctorName()"
                                     (ngModelChange)="doctorName.set($event)"
-                                    placeholder="Dr. Prescribing Physician"
+                                    placeholder="Dr. Prescribing Physician (Optional)"
                                     class="form-control"
-                                    [class.border-danger]="hasScheduleH() && !doctorName().trim()"
                                     />
                                   </div>
                                   <div class="doc-field">
-                                    <label>Doctor MCI / State Reg # @if (hasScheduleH()) {
-                                      <span class="text-danger">*</span>
-                                    }</label>
+                                    <label>Doctor MCI / State Reg #</label>
                                     <input
                                       id="pos-doctor-reg-input"
                                       type="text"
                                       [ngModel]="doctorRegNo()"
                                       (ngModelChange)="doctorRegNo.set($event)"
-                                      placeholder="MCI-12345 / State Reg"
+                                      placeholder="MCI-12345 (Optional)"
                                       class="form-control tabular"
-                                      [class.border-danger]="hasScheduleH() && !doctorRegNo().trim()"
                                       />
                                     </div>
+                                    <div class="doc-field">
+                                      <label>Patient Address (Optional)</label>
+                                      <input
+                                        type="text"
+                                        [ngModel]="customerAddress()"
+                                        (ngModelChange)="customerAddress.set($event)"
+                                        placeholder="Address for H1 Register"
+                                        class="form-control"
+                                        />
+                                    </div>
+                                    @if (prescriptionPhoto()) {
+                                      <div style="display: flex; align-items: center; gap: 6px;">
+                                        <img [src]="prescriptionPhoto()" alt="Rx" style="height: 36px; width: 36px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1;" />
+                                        <button type="button" class="btn-hide-doc" (click)="prescriptionPhoto.set(null)" title="Remove Rx Photo">✕</button>
+                                      </div>
+                                    }
                                     @if (!hasScheduleH()) {
                                       <button type="button" class="btn-hide-doc" (click)="showDoctorFields.set(false)" title="Hide Doctor Details">✕</button>
                                     }

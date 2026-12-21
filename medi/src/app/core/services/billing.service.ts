@@ -295,13 +295,8 @@ export class BillingService {
     };
   }
 
-  generateInvoice(customer: CustomerInfo, paymentMode: PaymentMode): Invoice {
-    // Regulatory compliance check: Schedule H/H1/Narcotics require Doctor Name and MCI Reg No
-    if (this.cartHasScheduleH()) {
-      if (!customer.doctorName?.trim() || !customer.doctorRegNo?.trim()) {
-        throw new Error("Prescription compliance violation: Medicine is classified under Schedule H/H1/Narcotic regulations. Prescribing Doctor's Name and MCI Registration Number are mandatory under the Drugs & Cosmetics Act.");
-      }
-    }
+  generateInvoice(customer: CustomerInfo, paymentMode: PaymentMode, prescriptionPhoto?: string | null): Invoice {
+    // Patient, Address, Doctor Name & MCI Reg No are optional for now
 
     const now = new Date();
     const invNumber = 'INV-' + now.getFullYear() + '-' + String(this.invoices().length + 1).padStart(4, '0');
@@ -366,6 +361,7 @@ export class BillingService {
       customerAddress: customer.address || '',
       doctorName: customer.doctorName || '',
       doctorRegNo: customer.doctorRegNo || '',
+      prescriptionPhoto: prescriptionPhoto || null,
       paymentMode,
       dispensedBy: 'Counter 1',
       items: this.cart().map(i => {

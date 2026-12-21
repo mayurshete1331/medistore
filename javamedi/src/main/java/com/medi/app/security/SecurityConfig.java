@@ -106,6 +106,7 @@ public class SecurityConfig {
                         // Role-Based Store Owner Endpoints
                         .requestMatchers("/api/billing/**").hasRole("STORE_OWNER")
                         .requestMatchers("/api/analytics/**").hasRole("STORE_OWNER")
+                        .requestMatchers("/api/audit/**").hasRole("STORE_OWNER")
                         .requestMatchers("/api/reorder/**").hasRole("STORE_OWNER")
                         .requestMatchers(HttpMethod.POST, "/api/medicines/**").hasRole("STORE_OWNER")
                         .requestMatchers(HttpMethod.PUT, "/api/medicines/**").hasRole("STORE_OWNER")

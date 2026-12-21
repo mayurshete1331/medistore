@@ -62,4 +62,53 @@ public class MedicineDtos {
         private Double salePrice;
         private Integer stockPacks;
     }
+
+    @Data
+    public static class UpdateScheduleRequest {
+        private Boolean isScheduleH;
+        private Boolean isScheduleH1;
+        private Boolean isNarcotic;
+    }
+
+    @Data
+    public static class WriteOffRequest {
+        private Long storeId;
+        private Long batchId;
+        private Integer quantityPacks;
+        private String reason; // EXPIRED, DAMAGED, RETURNED_TO_DISTRIBUTOR, DESTROYED
+        private String notes;
+        private String loggedBy;
+    }
+
+    @Data
+    public static class BulkImportItemDto {
+        private Long storeId;
+        private String brandName;
+        private String genericName;
+        private String category;
+        private String manufacturer;
+        private String hsnCode;
+        private Integer gstRate;
+        private String packaging;
+        private Integer unitsPerPack;
+        private String unitLabel;
+        private String rackLocation;
+        private Boolean isScheduleH;
+        private Boolean isScheduleH1;
+        private Boolean isNarcotic;
+        private String barcode;
+        private String batchNumber;
+        private String expiryDate;
+        private Double purchasePrice;
+        private Double mrp;
+        private Double salePrice;
+        private Integer stockPacks;
+    }
+
+    @Data
+    public static class BulkImportResultDto {
+        private int importedCount;
+        private int skippedCount;
+        private java.util.List<String> errors;
+    }
 }

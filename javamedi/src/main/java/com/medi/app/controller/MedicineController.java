@@ -3,6 +3,7 @@ package com.medi.app.controller;
 import com.medi.app.dto.MedicineDtos;
 import com.medi.app.entity.Batch;
 import com.medi.app.entity.Medicine;
+import com.medi.app.entity.StockWriteOff;
 import com.medi.app.service.InventoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -67,5 +68,35 @@ public class MedicineController {
             @Valid @RequestBody MedicineDtos.AddBatchRequest req) {
         Batch batch = inventoryService.addBatch(id, req);
         return ResponseEntity.status(HttpStatus.CREATED).body(batch);
+    }
+
+    @PutMapping("/{id}/schedule")
+    @Operation(summary = "Update Schedule H / H1 / Narcotic flags for a medicine anytime")
+    public ResponseEntity<Medicine> updateScheduleFlags(
+            @PathVariable Long id,
+            @RequestBody MedicineDtos.UpdateScheduleRequest req) {
+        return ResponseEntity.ok(inventoryService.updateScheduleFlags(id, req));
+    }
+
+    @PostMapping("/{id}/write-off")
+    @Operation(summary = "Log expired/damaged/returned stock write-off and deduct batch quantity")
+    public ResponseEntity<StockWriteOff> recordWriteOff(
+            @PathVariable Long id,
+            @RequestBody MedicineDtos.WriteOffRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(inventoryService.recordWriteOff(id, req));
+    }
+
+    @GetMapping("/write-offs")
+    @Operation(summary = "Get expiry & breakage write-off log")
+    public ResponseEntity<List<StockWriteOff>> getWriteOffs(@RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(inventoryService.getWriteOffs(storeId));
+    }
+
+    @PostMapping("/import")
+    @Operation(summary = "Bulk import medicines and initial batches (store migration)")
+    public ResponseEntity<MedicineDtos.BulkImportResultDto> bulkImport(
+            @RequestBody List<MedicineDtos.BulkImportItemDto> items,
+            @RequestParam(required = false) Long storeId) {
+        return ResponseEntity.ok(inventoryService.bulkImportMedicines(items, storeId));
     }
 }

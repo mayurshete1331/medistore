@@ -3,14 +3,18 @@ package com.medi.app.service;
 import com.medi.app.dto.MedicineDtos;
 import com.medi.app.entity.Batch;
 import com.medi.app.entity.Medicine;
+import com.medi.app.entity.StockWriteOff;
 import com.medi.app.exception.InsufficientStockException;
 import com.medi.app.exception.ResourceNotFoundException;
 import com.medi.app.repository.BatchRepository;
 import com.medi.app.repository.MedicineRepository;
+import com.medi.app.repository.StockWriteOffRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -19,6 +23,7 @@ public class InventoryService {
 
     private final MedicineRepository medicineRepository;
     private final BatchRepository batchRepository;
+    private final StockWriteOffRepository stockWriteOffRepository;
 
     public List<Medicine> getAllMedicines(Long storeId) {
         if (storeId != null) {
@@ -216,5 +221,139 @@ public class InventoryService {
             batch.setStockPacks(batch.getStockPacks() + quantity);
         }
         batchRepository.save(batch);
+    }
+
+    @Transactional
+    public Medicine updateScheduleFlags(Long medicineId, MedicineDtos.UpdateScheduleRequest req) {
+        Medicine medicine = getMedicineById(medicineId);
+        if (req.getIsScheduleH() != null) medicine.setIsScheduleH(req.getIsScheduleH());
+        if (req.getIsScheduleH1() != null) medicine.setIsScheduleH1(req.getIsScheduleH1());
+        if (req.getIsNarcotic() != null) medicine.setIsNarcotic(req.getIsNarcotic());
+        return medicineRepository.save(medicine);
+    }
+
+    @Transactional
+    public StockWriteOff recordWriteOff(Long medicineId, MedicineDtos.WriteOffRequest req) {
+        Medicine medicine = getMedicineById(medicineId);
+        int qty = (req.getQuantityPacks() != null && req.getQuantityPacks() > 0) ? req.getQuantityPacks() : 1;
+
+        Batch batch = null;
+        if (req.getBatchId() != null) {
+            batch = batchRepository.findById(req.getBatchId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Batch not found: " + req.getBatchId()));
+        } else {
+            List<Batch> batches = batchRepository.findByMedicineId(medicineId);
+            if (!batches.isEmpty()) batch = batches.get(0);
+        }
+
+        if (batch != null) {
+            if (batch.getVersion() == null) batch.setVersion(0L);
+            int available = batch.getStockPacks() != null ? batch.getStockPacks() : 0;
+            if (available < qty) {
+                throw new InsufficientStockException("Cannot write off " + qty + " packs; only " + available + " available in batch " + batch.getBatchNumber());
+            }
+            batch.setStockPacks(available - qty);
+            batchRepository.save(batch);
+        }
+
+        StockWriteOff logEntry = StockWriteOff.builder()
+                .storeId(req.getStoreId() != null ? req.getStoreId() : medicine.getStoreId())
+                .medicineId(medicine.getId())
+                .medicineName(medicine.getBrandName())
+                .batchId(batch != null ? batch.getId() : null)
+                .batchNumber(batch != null ? batch.getBatchNumber() : "N/A")
+                .expiryDate(batch != null ? batch.getExpiryDate() : "")
+                .quantityPacks(qty)
+                .reason(req.getReason() != null && !req.getReason().isBlank() ? req.getReason().toUpperCase() : "EXPIRED")
+                .notes(req.getNotes())
+                .loggedBy(req.getLoggedBy() != null && !req.getLoggedBy().isBlank() ? req.getLoggedBy() : "Store Owner")
+                .timestamp(LocalDateTime.now())
+                .build();
+
+        return stockWriteOffRepository.save(logEntry);
+    }
+
+    public List<StockWriteOff> getWriteOffs(Long storeId) {
+        if (storeId != null) {
+            return stockWriteOffRepository.findByStoreIdOrderByTimestampDesc(storeId);
+        }
+        return stockWriteOffRepository.findAllByOrderByTimestampDesc();
+    }
+
+    @Transactional
+    public MedicineDtos.BulkImportResultDto bulkImportMedicines(List<MedicineDtos.BulkImportItemDto> items, Long defaultStoreId) {
+        int imported = 0;
+        int skipped = 0;
+        List<String> errors = new ArrayList<>();
+        Long storeId = defaultStoreId != null ? defaultStoreId : 1L;
+
+        if (items == null || items.isEmpty()) {
+            MedicineDtos.BulkImportResultDto res = new MedicineDtos.BulkImportResultDto();
+            res.setImportedCount(0);
+            res.setSkippedCount(0);
+            res.setErrors(errors);
+            return res;
+        }
+
+        for (int i = 0; i < items.size(); i++) {
+            MedicineDtos.BulkImportItemDto row = items.get(i);
+            try {
+                if (row.getBrandName() == null || row.getBrandName().isBlank()) {
+                    skipped++;
+                    errors.add("Row " + (i + 1) + ": missing brandName");
+                    continue;
+                }
+                Long rowStoreId = row.getStoreId() != null ? row.getStoreId() : storeId;
+                Medicine med = Medicine.builder()
+                        .storeId(rowStoreId)
+                        .brandName(row.getBrandName().trim())
+                        .genericName(row.getGenericName() != null && !row.getGenericName().isBlank() ? row.getGenericName().trim() : row.getBrandName().trim())
+                        .category(row.getCategory() != null && !row.getCategory().isBlank() ? row.getCategory().trim() : "Tablet")
+                        .manufacturer(row.getManufacturer())
+                        .hsnCode(row.getHsnCode() != null ? row.getHsnCode() : "3004")
+                        .gstRate(row.getGstRate() != null ? row.getGstRate() : 12)
+                        .packaging(row.getPackaging() != null && !row.getPackaging().isBlank() ? row.getPackaging() : "10 Tablets/Strip")
+                        .unitsPerPack(row.getUnitsPerPack() != null && row.getUnitsPerPack() > 0 ? row.getUnitsPerPack() : 10)
+                        .unitLabel(row.getUnitLabel() != null && !row.getUnitLabel().isBlank() ? row.getUnitLabel() : "Tab")
+                        .rackLocation(row.getRackLocation() != null && !row.getRackLocation().isBlank() ? row.getRackLocation() : "Rack A-01")
+                        .isScheduleH(Boolean.TRUE.equals(row.getIsScheduleH()))
+                        .isScheduleH1(Boolean.TRUE.equals(row.getIsScheduleH1()))
+                        .isNarcotic(Boolean.TRUE.equals(row.getIsNarcotic()))
+                        .barcode(row.getBarcode())
+                        .reorderLevel(10)
+                        .defaultReorderQty(50)
+                        .build();
+
+                Medicine savedMed = medicineRepository.save(med);
+
+                String batchNo = row.getBatchNumber() != null && !row.getBatchNumber().isBlank() ? row.getBatchNumber().trim() : "INIT-" + savedMed.getId();
+                double mrp = row.getMrp() != null && row.getMrp() > 0 ? row.getMrp() : 50.0;
+                double salePrice = row.getSalePrice() != null && row.getSalePrice() > 0 ? row.getSalePrice() : mrp;
+                double purchasePrice = row.getPurchasePrice() != null && row.getPurchasePrice() > 0 ? row.getPurchasePrice() : Math.round(salePrice * 0.75 * 100.0) / 100.0;
+
+                Batch batch = Batch.builder()
+                        .medicine(savedMed)
+                        .batchNumber(batchNo)
+                        .expiryDate(row.getExpiryDate() != null && !row.getExpiryDate().isBlank() ? row.getExpiryDate().trim() : "2027-12-31")
+                        .purchasePrice(purchasePrice)
+                        .mrp(mrp)
+                        .salePrice(salePrice)
+                        .stockPacks(row.getStockPacks() != null && row.getStockPacks() >= 0 ? row.getStockPacks() : 10)
+                        .looseUnits(0)
+                        .version(0L)
+                        .build();
+                batchRepository.save(batch);
+                imported++;
+            } catch (Exception ex) {
+                skipped++;
+                errors.add("Row " + (i + 1) + " (" + row.getBrandName() + "): " + ex.getMessage());
+            }
+        }
+
+        MedicineDtos.BulkImportResultDto res = new MedicineDtos.BulkImportResultDto();
+        res.setImportedCount(imported);
+        res.setSkippedCount(skipped);
+        res.setErrors(errors);
+        return res;
     }
 }

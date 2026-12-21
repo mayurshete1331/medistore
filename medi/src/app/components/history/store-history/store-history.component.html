@@ -16,6 +16,9 @@
 
     <!-- Quick Action Bar -->
     <div class="header-actions">
+      <button class="btn btn-secondary" (click)="downloadCsv('SALES')" title="Download CA / GST Ready Sales CSV">
+        <span>📥</span> GST Sales CSV
+      </button>
       <button class="btn btn-secondary" (click)="loadHistory(); billingService.syncInvoicesFromBackend()" [disabled]="isLoading()" title="Refresh latest history">
         <span class="icon" [class.spinning]="isLoading()">🔄</span> Refresh
       </button>
@@ -61,6 +64,17 @@
       (click)="activeTab.set('AUDIT_LOG')"
       style="background: none; border: none; padding: 8px 16px; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
       <span>📜 Store Activity Log ({{ totalEvents() }})</span>
+    </button>
+
+    <button
+      type="button"
+      class="tab-btn"
+      [style.border-bottom]="activeTab() === 'SCHEDULE_H1' ? '3px solid #0f766e' : 'none'"
+      [style.color]="activeTab() === 'SCHEDULE_H1' ? '#0f766e' : '#64748b'"
+      [style.font-weight]="activeTab() === 'SCHEDULE_H1' ? '700' : '500'"
+      (click)="activeTab.set('SCHEDULE_H1'); loadAuditRegisters()"
+      style="background: none; border: none; padding: 8px 16px; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+      <span>📋 Schedule H1 &amp; Write-Offs</span>
     </button>
   </div>
 
@@ -524,5 +538,106 @@
               [invoice]="activeReprintInvoice()!"
               (closed)="activeReprintInvoice.set(null)">
             </app-invoice-modal>
+          }
+
+          <!-- TAB 4: SCHEDULE H1 REGISTER & EXPIRY WRITE-OFFS -->
+          @if (activeTab() === 'SCHEDULE_H1') {
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; background: #fff; padding: 1rem; border-radius: 10px; border: 1px solid #e2e8f0;">
+                <div>
+                  <h2 style="font-size: 1.05rem; margin: 0;">📋 Schedule H / H1 / X Register</h2>
+                  <p style="font-size: 0.8rem; color: #64748b; margin: 0;">Drug Inspector audit log (Patient, Address, Doctor &amp; MCI Reg are optional at billing)</p>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="downloadCsv('H1')">📥 Export H1 CSV</button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="downloadCsv('WRITEOFF')">📥 Export Write-Offs CSV</button>
+                </div>
+              </div>
+
+              <div style="background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.84rem;">
+                  <thead>
+                    <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-align: left;">
+                      <th style="padding: 10px;">Date</th>
+                      <th style="padding: 10px;">Invoice #</th>
+                      <th style="padding: 10px;">Sched</th>
+                      <th style="padding: 10px;">Drug &amp; Batch</th>
+                      <th style="padding: 10px;">Qty</th>
+                      <th style="padding: 10px;">Patient / Address</th>
+                      <th style="padding: 10px;">Doctor / MCI #</th>
+                      <th style="padding: 10px;">Rx Photo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (r of scheduleH1Rows(); track $index) {
+                      <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 9px 10px;">{{ r.date | date:'short' }}</td>
+                        <td style="padding: 9px 10px; font-weight: 600;">{{ r.invoiceNumber }}</td>
+                        <td style="padding: 9px 10px;"><span class="badge badge-warning">{{ r.scheduleType }}</span></td>
+                        <td style="padding: 9px 10px;"><strong>{{ r.drugName }}</strong><br><small style="color:#64748b;">{{ r.batchNumber }}</small></td>
+                        <td style="padding: 9px 10px;">{{ r.quantity }}</td>
+                        <td style="padding: 9px 10px;">{{ r.patientName || '-' }} <small style="color:#64748b;">{{ r.patientPhone }}</small><br><small style="color:#64748b;">{{ r.patientAddress }}</small></td>
+                        <td style="padding: 9px 10px;">{{ r.doctorName || '-' }}<br><small style="color:#64748b;">{{ r.doctorRegNo }}</small></td>
+                        <td style="padding: 9px 10px;">
+                          @if (r.hasPrescriptionPhoto) {
+                            <button type="button" class="btn btn-secondary btn-sm" (click)="previewRxPhoto.set(r.prescriptionPhoto)">📷 View</button>
+                          } @else {
+                            <span style="color: #94a3b8;">-</span>
+                          }
+                        </td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="8" style="padding: 1.5rem; text-align: center; color: #64748b;">No Schedule H/H1 entries recorded yet.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; overflow-x: auto;">
+                <div style="padding: 1rem; border-bottom: 1px solid #e2e8f0;">
+                  <h3 style="font-size: 1rem; margin: 0;">🗑️ Expiry / Breakage Write-Off Log</h3>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.84rem;">
+                  <thead>
+                    <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-align: left;">
+                      <th style="padding: 10px;">Date</th>
+                      <th style="padding: 10px;">Medicine</th>
+                      <th style="padding: 10px;">Batch &amp; Exp</th>
+                      <th style="padding: 10px;">Qty (Packs)</th>
+                      <th style="padding: 10px;">Reason</th>
+                      <th style="padding: 10px;">Notes</th>
+                      <th style="padding: 10px;">Logged By</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (w of writeOffRows(); track w.id) {
+                      <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 9px 10px;">{{ w.timestamp | date:'short' }}</td>
+                        <td style="padding: 9px 10px; font-weight: 600;">{{ w.medicineName }}</td>
+                        <td style="padding: 9px 10px;">{{ w.batchNumber }} ({{ w.expiryDate }})</td>
+                        <td style="padding: 9px 10px; font-weight: 700; color: #b91c1c;">-{{ w.quantityPacks }}</td>
+                        <td style="padding: 9px 10px;"><span class="badge badge-danger">{{ w.reason }}</span></td>
+                        <td style="padding: 9px 10px;">{{ w.notes || '-' }}</td>
+                        <td style="padding: 9px 10px;">{{ w.loggedBy }}</td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="7" style="padding: 1.5rem; text-align: center; color: #64748b;">No stock write-offs logged yet.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+
+          <!-- Prescription Photo Preview Modal -->
+          @if (previewRxPhoto()) {
+            <div class="modal-backdrop" (click)="previewRxPhoto.set(null)" style="position: fixed; inset: 0; background: rgba(15,23,42,0.7); z-index: 1060; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+              <div class="modal-card" (click)="$event.stopPropagation()" style="background: #fff; border-radius: 12px; padding: 1rem; max-width: 600px; width: 100%; text-align: center;">
+                <img [src]="previewRxPhoto()" alt="Prescription" style="max-width: 100%; max-height: 75vh; border-radius: 8px;" />
+                <div style="margin-top: 0.75rem;">
+                  <button type="button" class="btn btn-primary btn-sm" (click)="previewRxPhoto.set(null)">Close</button>
+                </div>
+              </div>
+            </div>
           }
         </div>

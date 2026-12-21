@@ -33,6 +33,7 @@ public class Invoice {
     // Customer & Prescriber Info
     private String customerName;
     private String customerPhone;
+    private String customerAddress;
     private String doctorName;
     private String doctorRegNo;
 
@@ -60,7 +61,12 @@ public class Invoice {
     private String paymentStatus; // PAID, CREDIT_KHATA
 
     private Boolean hasScheduleH;
+    private Boolean hasScheduleH1;
     private String dispensedBy;
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String prescriptionPhoto;
 
     // Sales Return & Credit Note Tracking
     private Boolean isReturned;

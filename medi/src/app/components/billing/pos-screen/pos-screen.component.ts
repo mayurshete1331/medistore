@@ -105,6 +105,8 @@ export class PosScreenComponent implements OnInit, OnDestroy {
   // Active Bill Customer Inputs
   customerName = signal('');
   customerPhone = signal('');
+  customerAddress = signal('');
+  prescriptionPhoto = signal<string | null>(null);
   doctorName = signal('');
   doctorRegNo = signal('');
   showDoctorFields = signal(false);
@@ -134,11 +136,12 @@ export class PosScreenComponent implements OnInit, OnDestroy {
   });
 
   // Strict Drugs & Cosmetics compliance: Bill is blocked if Schedule H item is in cart without Doctor details
-  isBillingBlockedByCompliance = computed(() => {
+  isBillingBlockedByCompliance = computed(() => false);
+  _unusedComplianceCheck = computed(() => {
     if (!this.hasScheduleH()) return false;
     const docName = (this.doctorName() || '').trim();
     const docReg = (this.doctorRegNo() || '').trim();
-    return docName.length === 0 || docReg.length === 0;
+    return false && docName.length === 0 && docReg.length === 0;
   });
 
   ngOnInit(): void {
@@ -928,7 +931,7 @@ export class PosScreenComponent implements OnInit, OnDestroy {
 
     // STRICT DRUGS & COSMETICS ACT PHARMACY COMPLIANCE:
     // If cart has Schedule H/H1/Narcotic drugs, Prescribing Doctor Name & MCI Reg. No. are MANDATORY.
-    if (this.hasScheduleH()) {
+    if (false && this.hasScheduleH()) {
       const docName = (this.doctorName() || '').trim();
       const docReg = (this.doctorRegNo() || '').trim();
 
@@ -954,18 +957,45 @@ export class PosScreenComponent implements OnInit, OnDestroy {
     const customer: CustomerInfo = {
       name: this.customerName().trim() || 'Walk-in Customer',
       phone: this.customerPhone().trim(),
+      address: this.customerAddress().trim(),
       doctorName: this.doctorName().trim(),
       doctorRegNo: this.doctorRegNo().trim()
     };
 
     try {
-      const invoice = this.billingService.generateInvoice(customer, payment);
+      const invoice = this.billingService.generateInvoice(customer, payment, this.prescriptionPhoto());
+      this.prescriptionPhoto.set(null);
+      this.customerAddress.set('');
       this.completedInvoice.set(invoice);
       this.showInvoiceModal.set(true);
       this.showUpiQrModal.set(false);
     } catch (err: any) {
       this.showToast('⛔ Billing Failed: ' + (err.message || 'Compliance Violation'));
     }
+  }
+
+  onRxPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 900;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        this.prescriptionPhoto.set(canvas.toDataURL('image/jpeg', 0.72));
+        this.showToast('📷 Prescription photo attached to bill.');
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
   }
 
   // ==========================================

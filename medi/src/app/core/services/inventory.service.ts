@@ -368,4 +368,15 @@ export class InventoryService {
     localStorage.removeItem(this.getStorageKey(targetStoreId));
     this.syncWithBackend(targetStoreId);
   }
+
+  updateMedicineSchedule(medicineId: string, flags: { isScheduleH: boolean; isScheduleH1: boolean; isNarcotic: boolean }): void {
+    const targetStoreId = this.currentStoreId();
+    const updated = this.medicines().map(m =>
+      m.id === medicineId ? { ...m, ...flags } : m
+    );
+    this.saveMedicines(updated, targetStoreId);
+    this.api.updateScheduleFlags(medicineId, flags).subscribe({
+      error: err => console.error('Failed to update schedule flags on backend:', err)
+    });
+  }
 }

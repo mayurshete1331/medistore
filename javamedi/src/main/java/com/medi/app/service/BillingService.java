@@ -55,9 +55,11 @@ public class BillingService {
         double totalTax = 0.0;
         double totalCostPrice = 0.0;
         boolean hasScheduleH = false;
+        boolean hasScheduleH1 = false;
 
         String custName = req.getResolvedCustomerName();
         String custPhone = req.getResolvedCustomerPhone();
+        String custAddress = req.getResolvedCustomerAddress();
         String docName = req.getResolvedDoctorName();
         String docReg = req.getResolvedDoctorRegNo();
 
@@ -73,13 +75,12 @@ public class BillingService {
                     med = medicineRepository.findByBrandName(itemDto.getMedicineName().trim()).orElse(null);
                 }
 
-                // Compliance Check for Schedule H / H1 / Narcotic drugs
+                // Track Schedule H / H1 / Narcotic flags (Doctor & Patient details are optional for now)
                 if (med != null && (Boolean.TRUE.equals(med.getIsScheduleH()) || Boolean.TRUE.equals(med.getIsScheduleH1()) || Boolean.TRUE.equals(med.getIsNarcotic()))) {
                     hasScheduleH = true;
-                    if (docName.isEmpty() || docReg.isEmpty()) {
-                        throw new PharmaComplianceException("Prescription compliance violation: Medicine '" + med.getBrandName() + 
-                                "' is classified under Schedule H/H1/Narcotic regulations. Prescribing Doctor's Name and MCI Registration Number are mandatory under the Drugs & Cosmetics Act.");
-                    }
+                }
+                if (med != null && Boolean.TRUE.equals(med.getIsScheduleH1())) {
+                    hasScheduleH1 = true;
                 }
 
                 // Batch lookup fallback
@@ -178,6 +179,7 @@ public class BillingService {
                 .timestamp(now)
                 .customerName(custName)
                 .customerPhone(custPhone)
+                .customerAddress(custAddress)
                 .doctorName(docName)
                 .doctorRegNo(docReg)
                 .subtotal(Math.round(subtotal * 100.0) / 100.0)
@@ -192,6 +194,8 @@ public class BillingService {
                 .paymentMode(req.getPaymentMode() != null ? req.getPaymentMode() : "CASH")
                 .paymentStatus("KHATA".equalsIgnoreCase(req.getPaymentMode()) ? "CREDIT_KHATA" : "PAID")
                 .hasScheduleH(hasScheduleH)
+                .hasScheduleH1(hasScheduleH1)
+                .prescriptionPhoto(req.getPrescriptionPhoto())
                 .dispensedBy(req.getDispensedBy() != null ? req.getDispensedBy() : "Counter 1")
                 .items(invoiceItems)
                 .build();

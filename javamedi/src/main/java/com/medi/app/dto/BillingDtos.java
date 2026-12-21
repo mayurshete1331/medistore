@@ -53,6 +53,7 @@ public class BillingDtos {
 
         private String paymentMode; // CASH, UPI, CARD, KHATA
         private String dispensedBy;
+        private String prescriptionPhoto;
         private List<CartItemDto> items;
 
         public String getResolvedCustomerName() {
@@ -84,6 +85,13 @@ public class BillingDtos {
                 return customer.getDoctorRegNo().trim();
             }
             return doctorRegNo != null ? doctorRegNo.trim() : "";
+        }
+
+        public String getResolvedCustomerAddress() {
+            if (customer != null && customer.getAddress() != null && !customer.getAddress().trim().isEmpty()) {
+                return customer.getAddress().trim();
+            }
+            return customerAddress != null ? customerAddress.trim() : "";
         }
     }
 

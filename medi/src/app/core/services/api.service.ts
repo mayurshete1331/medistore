@@ -587,4 +587,41 @@ export class ApiService {
       })
     );
   }
+
+  // ==========================================
+  // Pharmacy Audit, Schedule H1, Write-Off & Migration
+  // ==========================================
+  updateScheduleFlags(medicineId: string | number, flags: { isScheduleH?: boolean; isScheduleH1?: boolean; isNarcotic?: boolean }): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/medicines/${medicineId}/schedule`, flags);
+  }
+
+  recordWriteOff(medicineId: string | number, payload: { storeId?: number; batchId?: number; quantityPacks: number; reason: string; notes?: string; loggedBy?: string }): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/medicines/${medicineId}/write-off`, payload);
+  }
+
+  getWriteOffs(storeId?: string | number): Observable<any[]> {
+    let params = new HttpParams();
+    if (storeId != null && storeId !== '') params = params.set('storeId', String(storeId));
+    return this.http.get<any[]>(`${this.baseUrl}/medicines/write-offs`, { params });
+  }
+
+  bulkImportMedicines(items: any[], storeId?: string | number): Observable<{ importedCount: number; skippedCount: number; errors: string[] }> {
+    let params = new HttpParams();
+    if (storeId != null && storeId !== '') params = params.set('storeId', String(storeId));
+    return this.http.post<{ importedCount: number; skippedCount: number; errors: string[] }>(`${this.baseUrl}/medicines/import`, items, { params });
+  }
+
+  getAuditScheduleH1Register(from?: string, to?: string, includeAllSchedule = false): Observable<any[]> {
+    let params = new HttpParams().set('includeAllSchedule', String(includeAllSchedule));
+    if (from) params = params.set('from', from);
+    if (to) params = params.set('to', to);
+    return this.http.get<any[]>(`${this.baseUrl}/audit/schedule-h1`, { params });
+  }
+
+  exportAuditCsv(type: 'SALES' | 'H1' | 'WRITEOFF', from?: string, to?: string): Observable<Blob> {
+    let params = new HttpParams().set('type', type);
+    if (from) params = params.set('from', from);
+    if (to) params = params.set('to', to);
+    return this.http.get(`${this.baseUrl}/audit/gst-export`, { params, responseType: 'blob' });
+  }
 }

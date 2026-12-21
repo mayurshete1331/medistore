@@ -6,6 +6,9 @@
       <h1 class="page-title">Medicine Master & Inventory Catalog</h1>
     </div>
     <div class="header-actions">
+      <button type="button" class="btn btn-secondary btn-lg" (click)="showImportModal.set(true)">
+        <span class="icon">📥</span> Migrate / Import CSV
+      </button>
       <button type="button" class="btn btn-secondary btn-lg btn-inward-bill" (click)="showInwardModal.set(true)">
         <span class="icon">📄</span> Inward Purchase Bill (PDF/Image)
       </button>
@@ -218,9 +221,17 @@
 
               <!-- Actions -->
               <td style="text-align: right;" (click)="$event.stopPropagation()">
-                <button type="button" class="btn btn-sm btn-secondary" (click)="openRestock(med.id, $event)">
-                  + Quick Stock
-                </button>
+                <div style="display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end;">
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="openRestock(med.id, $event)">
+                    + Stock
+                  </button>
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="openScheduleModal(med, $event)" title="Edit Schedule H / H1 / Narcotic">
+                    🛡️ Schedule
+                  </button>
+                  <button type="button" class="btn btn-sm btn-secondary" (click)="openWriteOffModal(med, $event)" title="Log Expired / Damaged Write-Off" style="color: #b91c1c;">
+                    🗑️ Write-Off
+                  </button>
+                </div>
               </td>
             </tr>
 
@@ -344,5 +355,112 @@
       (closed)="showInwardModal.set(false)"
       (stockImported)="onStockImported($event)">
     </app-purchase-inward-modal>
+  }
+
+  <!-- Editable Schedule H / H1 / Narcotic Modal -->
+  @if (scheduleEditMed(); as med) {
+    <div class="modal-backdrop" style="position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 1050; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+      <div class="modal-card" style="background: #fff; border-radius: 12px; padding: 1.25rem; max-width: 420px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+        <h3 style="margin-bottom: 0.35rem; font-size: 1.05rem;">🛡️ Edit Schedule Classification</h3>
+        <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 1rem;">{{ med.brandName }} ({{ med.genericName }})</p>
+        <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.15rem;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
+            <input type="checkbox" [ngModel]="editScheduleH()" (ngModelChange)="editScheduleH.set($event)" />
+            <span><strong>Schedule H</strong> (Prescription Drug)</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
+            <input type="checkbox" [ngModel]="editScheduleH1()" (ngModelChange)="editScheduleH1.set($event)" />
+            <span><strong>Schedule H1</strong> (Strict Register / Antibiotics)</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
+            <input type="checkbox" [ngModel]="editNarcotic()" (ngModelChange)="editNarcotic.set($event)" />
+            <span><strong>Narcotic / Schedule X</strong></span>
+          </label>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="scheduleEditMed.set(null)">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="saveScheduleFlags()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Expiry / Breakage Write-Off Modal -->
+  @if (writeOffMed(); as med) {
+    <div class="modal-backdrop" style="position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 1050; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+      <div class="modal-card" style="background: #fff; border-radius: 12px; padding: 1.25rem; max-width: 460px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+        <h3 style="margin-bottom: 0.35rem; font-size: 1.05rem;">🗑️ Expiry / Breakage Write-Off</h3>
+        <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 1rem;">{{ med.brandName }} (Deducts batch stock &amp; logs for audit)</p>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.15rem;">
+          <div>
+            <label style="display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 3px;">Batch</label>
+            <select [ngModel]="writeOffBatchId()" (ngModelChange)="writeOffBatchId.set($event)" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+              @for (b of med.batches; track b.id) {
+                <option [value]="b.id">{{ b.batchNumber }} (Exp: {{ b.expiryDate }} • Stock: {{ b.stockPacks }})</option>
+              }
+            </select>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
+            <div>
+              <label style="display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 3px;">Quantity (Packs)</label>
+              <input type="number" min="1" [ngModel]="writeOffQty()" (ngModelChange)="writeOffQty.set($event)" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 3px;">Reason</label>
+              <select [ngModel]="writeOffReason()" (ngModelChange)="writeOffReason.set($event)" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                <option value="EXPIRED">Expired</option>
+                <option value="DAMAGED">Damaged / Breakage</option>
+                <option value="RETURNED_TO_DISTRIBUTOR">Returned to Distributor</option>
+                <option value="DESTROYED">Destroyed</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 3px;">Notes (Optional)</label>
+            <input type="text" [ngModel]="writeOffNotes()" (ngModelChange)="writeOffNotes.set($event)" placeholder="e.g. Returned to Apollo Distributors" style="width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="writeOffMed.set(null)">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" [disabled]="isSavingWriteOff()" (click)="submitWriteOff()">
+            {{ isSavingWriteOff() ? 'Saving...' : 'Confirm Write-Off' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Store Migration / Bulk CSV Import Modal -->
+  @if (showImportModal()) {
+    <div class="modal-backdrop" style="position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 1050; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+      <div class="modal-card" style="background: #fff; border-radius: 12px; padding: 1.25rem; max-width: 520px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+        <h3 style="margin-bottom: 0.35rem; font-size: 1.05rem;">📥 Migrate Store Inventory (CSV Import)</h3>
+        <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 0.9rem;">
+          Moving from Marg, Busy, Vyapar, or Excel? Download our template, paste your medicines &amp; batches, and upload in 1 click.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="downloadSampleCsv()" style="align-self: flex-start;">
+            📄 Download Sample CSV Template
+          </button>
+          <input type="file" accept=".csv" (change)="onCsvFileSelected($event)" style="font-size: 0.85rem;" />
+          @if (importRows().length > 0) {
+            <div style="background: #f0fdfa; border: 1px solid #99f6e4; padding: 0.65rem; border-radius: 8px; font-size: 0.82rem; color: #0f766e;">
+              Ready to import <strong>{{ importRows().length }}</strong> medicines from <strong>{{ importFileName() }}</strong>.
+            </div>
+          }
+          @if (importResultMsg()) {
+            <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 0.65rem; border-radius: 8px; font-size: 0.82rem;">
+              {{ importResultMsg() }}
+            </div>
+          }
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="showImportModal.set(false)">Close</button>
+          <button type="button" class="btn btn-primary btn-sm" [disabled]="importRows().length === 0 || isImporting()" (click)="submitCsvImport()">
+            {{ isImporting() ? 'Importing...' : 'Import All Medicines' }}
+          </button>
+        </div>
+      </div>
+    </div>
   }
 </div>
