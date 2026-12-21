@@ -1,4 +1,4 @@
-﻿import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ReorderService } from '../../../core/services/reorder.service';
@@ -6,10 +6,10 @@ import { AuthService } from '../../../core/services/auth.service';
 import { Supplier, ReorderItem, WholesalerStockItem } from '../../../core/models/supplier.model';
 
 @Component({
-    selector: 'app-reorder-dashboard',
-    imports: [CommonModule, FormsModule],
-    templateUrl: './reorder-dashboard.component.html',
-    styleUrls: ['./reorder-dashboard.component.scss']
+  selector: 'app-reorder-dashboard',
+  imports: [CommonModule, FormsModule],
+  templateUrl: './reorder-dashboard.component.html',
+  styleUrls: ['./reorder-dashboard.component.scss']
 })
 export class ReorderDashboardComponent {
   reorderService = inject(ReorderService);
@@ -190,7 +190,7 @@ export class ReorderDashboardComponent {
         drugLicenseNo: this.supplierForm.drugLicenseNo.trim(),
         address: this.supplierForm.address.trim()
       });
-      this.showToast(`âœ“ Updated dealer '${this.supplierForm.name}'!`);
+      this.showToast(`✓ Updated dealer '${this.supplierForm.name}'!`);
     } else {
       this.reorderService.addSupplier({
         name: this.supplierForm.name.trim(),
@@ -202,7 +202,7 @@ export class ReorderDashboardComponent {
         drugLicenseNo: this.supplierForm.drugLicenseNo.trim(),
         address: this.supplierForm.address.trim()
       });
-      this.showToast(`âœ“ Added new dealer '${this.supplierForm.name}'!`);
+      this.showToast(`✓ Added new dealer '${this.supplierForm.name}'!`);
     }
 
     this.startNewSupplier();
@@ -211,7 +211,7 @@ export class ReorderDashboardComponent {
   deleteSupplier(id: string): void {
     if (confirm('Are you sure you want to remove this dealer?')) {
       this.reorderService.deleteSupplier(id);
-      this.showToast('âœ“ Dealer removed successfully');
+      this.showToast('✓ Dealer removed successfully');
       if (this.supplierForm.id === id) {
         this.startNewSupplier();
       }
@@ -232,7 +232,7 @@ export class ReorderDashboardComponent {
 
   approveItem(medId: string): void {
     this.reorderService.approveSingleReorder(medId);
-    this.showToast('âœ“ Order authorized by Owner!');
+    this.showToast('✓ Order authorized by Owner!');
   }
 
   revokeItem(medId: string): void {
@@ -241,25 +241,25 @@ export class ReorderDashboardComponent {
 
   approveAll(): void {
     this.reorderService.approveAllReorders();
-    this.showToast('âœ“ All pending stock orders approved by Owner!');
+    this.showToast('✓ All pending stock orders approved by Owner!');
   }
 
   dispatchWhatsApp(item: ReorderItem): void {
     const url = this.reorderService.generateWhatsAppUrl(item);
     window.open(url, '_blank');
-    this.showToast(`ðŸ“± Opening WhatsApp chat for ${item.medicineName}...`);
+    this.showToast(`📱 Opening WhatsApp chat for ${item.medicineName}...`);
   }
 
   dispatchEmail(item: ReorderItem): void {
     const url = this.reorderService.generateEmailUrl(item);
     window.location.href = url;
-    this.showToast(`âœ‰ï¸ Opening mail client for ${item.medicineName}...`);
+    this.showToast(`✉️ Opening mail client for ${item.medicineName}...`);
   }
 
   dispatchBulkWhatsApp(): void {
     const supId = this.selectedSupplierForBulk();
     const approvedForSupplier = this.activeReorders().filter(r => r.supplierId === supId && r.status === 'APPROVED');
-    
+
     if (approvedForSupplier.length === 0) {
       alert('Please approve at least one order for the selected supplier first!');
       return;
@@ -267,12 +267,12 @@ export class ReorderDashboardComponent {
 
     const url = this.reorderService.generateBulkWhatsAppUrl(supId);
     window.open(url, '_blank');
-    this.showToast(`ðŸ“± Opening Bulk WhatsApp Order for ${approvedForSupplier.length} items...`);
+    this.showToast(`📱 Opening Bulk WhatsApp Order for ${approvedForSupplier.length} items...`);
   }
 
   markReceived(item: ReorderItem): void {
     this.reorderService.markAsReceived(item.medicineId, item.customQty);
-    this.showToast(`âœ“ Received and restocked ${item.customQty} packs of ${item.medicineName}!`);
+    this.showToast(`✓ Received and restocked ${item.customQty} packs of ${item.medicineName}!`);
   }
 
   private showToast(msg: string): void {
@@ -301,7 +301,7 @@ export class ReorderDashboardComponent {
       if (result.error) {
         alert(result.error);
       } else {
-        this.showToast(`âœ“ Imported ${result.importedCount} medicines from ${file.name}!`);
+        this.showToast(`✓ Imported ${result.importedCount} medicines from ${file.name}!`);
       }
       input.value = '';
     };
@@ -347,7 +347,7 @@ export class ReorderDashboardComponent {
       this.storeName()
     );
     window.open(url, '_blank', 'noopener,noreferrer');
-    this.showToast(`ðŸ’¬ Opening WhatsApp B2B order for ${group.supplierName} (${group.items.length} items)...`);
+    this.showToast(`💬 Opening WhatsApp B2B order for ${group.supplierName} (${group.items.length} items)...`);
   }
 
   clearB2bCart(): void {
@@ -360,7 +360,8 @@ export class ReorderDashboardComponent {
     if (confirm(`Clear uploaded stock list for ${label}?`)) {
       this.reorderService.clearWholesalerStock(supId === 'ALL' ? undefined : supId);
       this.b2bCart.set({});
-      this.showToast('âœ“ Wholesaler stock list cleared.');
+      this.showToast('✓ Wholesaler stock list cleared.');
     }
   }
 }
+
