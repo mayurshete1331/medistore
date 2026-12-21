@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import * as XLSX from 'xlsx';
 import { ApiService } from '../../../core/services/api.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { BillingService } from '../../../core/services/billing.service';
@@ -118,6 +119,22 @@ export class StoreHistoryComponent implements OnInit {
         URL.revokeObjectURL(url);
       },
       error: () => alert('Could not export CSV. Please check backend connection.')
+    });
+  }
+
+  downloadExcel(type: 'SALES' | 'H1' | 'WRITEOFF'): void {
+    this.api.exportAuditCsv(type).subscribe({
+      next: async (blob) => {
+        const text = await blob.text();
+        const wb = XLSX.read(text, { type: 'string' });
+        const filename = type === 'H1'
+          ? 'schedule-h1-register.xlsx'
+          : type === 'WRITEOFF'
+            ? 'expiry-writeoff-log.xlsx'
+            : 'gst-sales-register.xlsx';
+        XLSX.writeFile(wb, filename);
+      },
+      error: () => alert('Could not export Excel. Please check backend connection.')
     });
   }
 
@@ -397,5 +414,21 @@ exportStockAndSalesCsv(): void {
   a.download = `stock-and-sales-statement-${new Date().toISOString().split('T')[0]}.csv`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+exportStockAndSalesExcel(): void {
+  const rows = this.companyStockSalesRows().map(r => ({
+    'Company / Manufacturer': r.company,
+    Products: r.skuCount,
+    'Closing Stock (Packs)': r.closingPacks,
+    'Sold Qty (Packs+Free)': r.soldQty,
+    'Sales Value (INR)': r.salesValue,
+    'Closing Value PTR (INR)': r.closingPtrValue,
+    'Closing Value MRP (INR)': r.closingMrpValue
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Stock & Sales');
+  XLSX.writeFile(wb, `stock-and-sales-statement-${new Date().toISOString().split('T')[0]}.xlsx`);
 }
 }

@@ -307,10 +307,13 @@
         </select>
 
         <label class="btn btn-sm btn-primary" style="cursor: pointer; margin: 0;">
-          📁 Choose CSV File
-          <input type="file" accept=".csv,text/csv" (change)="onWholesalerCsvSelected($event)" style="display: none;" />
+          📁 Choose Excel / CSV
+          <input type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" (change)="onWholesalerCsvSelected($event)" style="display: none;" />
         </label>
 
+        <button type="button" class="btn btn-sm btn-secondary" (click)="downloadSampleAmruthExcel()">
+          ⬇️ Sample Excel (.xlsx)
+        </button>
         <button type="button" class="btn btn-sm btn-secondary" (click)="downloadSampleAmruthCsv()">
           ⬇️ Sample CSV
         </button>

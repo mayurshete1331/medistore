@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import * as XLSX from 'xlsx';
 import { ReorderService } from '../../../core/services/reorder.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { Supplier, ReorderItem, WholesalerStockItem } from '../../../core/models/supplier.model';
@@ -294,9 +295,23 @@ export class ReorderDashboardComponent {
       return;
     }
 
+    const isExcel = /\.(xlsx|xls)$/i.test(file.name);
     const reader = new FileReader();
     reader.onload = () => {
-      const text = String(reader.result || '');
+      let text = '';
+      if (isExcel && reader.result instanceof ArrayBuffer) {
+        const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array' });
+        const firstSheet = wb.SheetNames[0];
+        if (!firstSheet) {
+          alert('The uploaded Excel file has no sheets.');
+          input.value = '';
+          return;
+        }
+        text = XLSX.utils.sheet_to_csv(wb.Sheets[firstSheet]);
+      } else {
+        text = String(reader.result || '');
+      }
+
       const result = this.reorderService.importWholesalerStockCsv(targetSupId, text);
       if (result.error) {
         alert(result.error);
@@ -305,7 +320,24 @@ export class ReorderDashboardComponent {
       }
       input.value = '';
     };
-    reader.readAsText(file);
+    if (isExcel) {
+      reader.readAsArrayBuffer(file);
+    } else {
+      reader.readAsText(file);
+    }
+  }
+
+  downloadSampleAmruthExcel(): void {
+    const rows = [
+      { 'Medicine Name': 'Dolo 650mg Tab', Company: 'Micro Labs', Batch: 'DL65-22', Expiry: '2027-08', 'Stock Qty': 140, PTR: 26.5, MRP: 33.6, Scheme: '10+1' },
+      { 'Medicine Name': 'Azithral 500mg Tab', Company: 'Alembic', Batch: 'AZ-901', Expiry: '2027-05', 'Stock Qty': 65, PTR: 94.0, MRP: 119.0, Scheme: '5+1' },
+      { 'Medicine Name': 'Pan-D Cap', Company: 'Alkem', Batch: 'PD-412', Expiry: '2027-11', 'Stock Qty': 220, PTR: 148.0, MRP: 199.0, Scheme: '10+2' },
+      { 'Medicine Name': 'Telma 40mg Tab', Company: 'Glenmark', Batch: 'TLM-78', Expiry: '2027-09', 'Stock Qty': 85, PTR: 168.0, MRP: 220.0, Scheme: '' }
+    ];
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Wholesaler Stock');
+    XLSX.writeFile(wb, 'amruth-wholesaler-stock-sample.xlsx');
   }
 
   downloadSampleAmruthCsv(): void {

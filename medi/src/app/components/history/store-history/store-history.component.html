@@ -16,6 +16,9 @@
 
     <!-- Quick Action Bar -->
     <div class="header-actions">
+      <button class="btn btn-secondary" (click)="downloadExcel('SALES')" title="Download CA / GST Ready Sales Excel (.xlsx)">
+        <span>📊</span> GST Sales Excel
+      </button>
       <button class="btn btn-secondary" (click)="downloadCsv('SALES')" title="Download CA / GST Ready Sales CSV">
         <span>📥</span> GST Sales CSV
       </button>
@@ -560,7 +563,9 @@
                   <p style="font-size: 0.8rem; color: #64748b; margin: 0;">Drug Inspector audit log (Patient, Address, Doctor &amp; MCI Reg are optional at billing)</p>
                 </div>
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" (click)="downloadExcel('H1')">📊 Export H1 Excel</button>
                   <button type="button" class="btn btn-secondary btn-sm" (click)="downloadCsv('H1')">📥 Export H1 CSV</button>
+                  <button type="button" class="btn btn-primary btn-sm" (click)="downloadExcel('WRITEOFF')">📊 Export Write-Offs Excel</button>
                   <button type="button" class="btn btn-secondary btn-sm" (click)="downloadCsv('WRITEOFF')">📥 Export Write-Offs CSV</button>
                 </div>
               </div>
@@ -656,8 +661,11 @@
                     placeholder="🔍 Filter Company (e.g. Cipla)..."
                     style="padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem;"
                   />
-                  <button type="button" class="btn btn-primary btn-sm" (click)="exportStockAndSalesCsv()">
-                    📥 Export Stock &amp; Sales CSV
+                  <button type="button" class="btn btn-primary btn-sm" (click)="exportStockAndSalesExcel()">
+                    📊 Export Excel (.xlsx)
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="exportStockAndSalesCsv()">
+                    📥 Export CSV
                   </button>
                 </div>
               </div>
